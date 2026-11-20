@@ -1,0 +1,1 @@
+Luma's public discover API around campus, fetched 2026-11-20 (api.lu.ma robots.txt only disallows /insights/). Trimmed to the fields the adapter reads; guest counts, featured guests and ticket data removed. The last two entries are edited copies: a Stanford club calendar and a private event.

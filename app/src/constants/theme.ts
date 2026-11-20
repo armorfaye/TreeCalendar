@@ -1,17 +1,19 @@
 import type { TextStyle } from "react-native";
 
-import type { Doc } from "@/convex/_generated/dataModel";
+import type { Category } from "@/convex/lib/categories";
 
 const light = {
-  brand: "#0A6CFF",
-  brandInk: "#0060DF",
-  brandSoft: "rgba(10, 108, 255, 0.12)",
+  brand: "#8C1515",
+  brandInk: "#820000",
+  brandSoft: "rgba(140, 21, 21, 0.09)",
   gold: "#A86A00",
   goldSoft: "rgba(168, 106, 0, 0.14)",
+  green: "#175E54",
+  greenSoft: "rgba(23, 94, 84, 0.1)",
   ink: "#16171D",
   muted: "#6A6A6F",
   subtle: "#8E8E93",
-  bg: "#FAFAFB",
+  bg: "#F9F7F4",
   surface: "#FFFFFF",
   secondary: "rgba(0, 0, 0, 0.05)",
   line: "rgba(0, 0, 0, 0.08)",
@@ -24,11 +26,13 @@ const light = {
 export type Palette = typeof light;
 
 const dark: Palette = {
-  brand: "#2F86FF",
-  brandInk: "#5AA9FF",
-  brandSoft: "rgba(47, 134, 255, 0.16)",
+  brand: "#E04F4F",
+  brandInk: "#F07070",
+  brandSoft: "rgba(224, 79, 79, 0.16)",
   gold: "#F2B33D",
   goldSoft: "rgba(242, 179, 61, 0.14)",
+  green: "#4FB3A3",
+  greenSoft: "rgba(79, 179, 163, 0.16)",
   ink: "#F1F1F3",
   muted: "#A3A3A6",
   subtle: "#7C7C80",
@@ -64,6 +68,7 @@ export const layout = {
   buttonHeight: 44,
   filterChipHeight: 34,
   interestChipHeight: 40,
+  maxContentWidth: 720,
 };
 
 export const radius = { xs: 6, sm: 10, md: 14, lg: 16, pill: 999, tag: 6, button: 10, input: 10, card: 14 };
@@ -106,20 +111,14 @@ export const shadow = {
   },
 };
 
-export const INVESTOR_LIKELY_MIN = 70;
-export const INVESTOR_SOME_MIN = 40;
-
-export type EventType = Doc<"events">["eventType"];
-
-export const EVENT_TYPE_META: Record<EventType, { label: string; color: string }> = {
-  hackathon: { label: "Hackathon", color: "#5B5BD6" },
-  pitch_competition: { label: "Pitch competition", color: "#E5641A" },
-  demo_day: { label: "Demo day", color: "#DC3E42" },
-  networking: { label: "Networking", color: "#0D8C7E" },
-  workshop: { label: "Workshop", color: "#C2298A" },
-  talk: { label: "Talk", color: "#8E4EC6" },
-  conference: { label: "Conference", color: "#0588F0" },
-  career_fair: { label: "Career fair", color: "#A07553" },
-  social: { label: "Social", color: "#2F8A3E" },
-  other: { label: "Event", color: light.muted },
+export const CATEGORY_COLORS: Record<Category, string> = {
+  talk: "#8E4EC6",
+  workshop: "#C2298A",
+  arts: "#E5641A",
+  sports: "#8C1515",
+  social: "#2F8A3E",
+  career: "#A07553",
+  wellness: "#0D8C7E",
+  community: "#0588F0",
+  other: light.muted,
 };

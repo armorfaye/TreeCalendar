@@ -16,10 +16,16 @@ export type IconName =
   | "check"
   | "chevron-left"
   | "chevron-right"
+  | "chevron-down"
   | "locate"
   | "graduation-cap"
   | "briefcase"
-  | "compass";
+  | "compass"
+  | "users"
+  | "search"
+  | "x"
+  | "sparkles"
+  | "tree";
 
 type Props = { name: IconName; size?: number; color?: ColorValue; strokeWidth?: number };
 
@@ -61,6 +67,7 @@ export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.5 }:
       {name === "check" && <Polyline {...p} points="20 6 9 17 4 12" />}
       {name === "chevron-left" && <Polyline {...p} points="15 18 9 12 15 6" />}
       {name === "chevron-right" && <Polyline {...p} points="9 18 15 12 9 6" />}
+      {name === "chevron-down" && <Polyline {...p} points="6 9 12 15 18 9" />}
       {name === "locate" && (
         <>
           <Circle {...p} cx={12} cy={12} r={7} />
@@ -81,6 +88,21 @@ export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.5 }:
           <Path {...p} d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z" />
         </>
       )}
+      {name === "users" && (
+        <>
+          <Circle {...p} cx={9} cy={8} r={4} />
+          <Path {...p} d="M1 21a8 8 0 0 1 16 0M16 4a4 4 0 0 1 0 8M23 21a8 8 0 0 0-5-7.4" />
+        </>
+      )}
+      {name === "search" && (
+        <>
+          <Circle {...p} cx={11} cy={11} r={7} />
+          <Path {...p} d="m21 21-4.3-4.3" />
+        </>
+      )}
+      {name === "x" && <Path {...p} d="M18 6 6 18M6 6l12 12" />}
+      {name === "sparkles" && <Path {...p} d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z" />}
+      {name === "tree" && <Path {...p} d="M12 2 5 11h3l-4 6h6v5h4v-5h6l-4-6h3z" />}
     </Svg>
   );
 }

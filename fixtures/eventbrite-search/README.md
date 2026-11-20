@@ -1,0 +1,1 @@
+Eventbrite "events in Stanford, CA" search page, fetched 2026-11-20 (robots.txt allows /d/). Only the robots meta tag and the application/ld+json blocks are kept. The page is `noindex`, which must not hide the public events it lists.

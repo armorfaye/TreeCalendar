@@ -1,103 +1,113 @@
+import { useMutation } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { Image } from "expo-image";
 import { router } from "expo-router";
-import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { EventThumb, HostLine, type HostCompany } from "@/components/event-media";
-import { EventTypeBadge } from "@/components/event-type-icon";
-import { InvestorBadge } from "@/components/investor-badge";
-import { GoingButton } from "@/components/attendance";
-import { colors, EVENT_TYPE_META, layout, radius, shadow, type } from "@/constants/theme";
-import type { Doc, Id } from "@/convex/_generated/dataModel";
-import { INTERESTS } from "@/convex/lib/interests";
-import { dateBadge, formatDistance, relativeDay } from "@/lib/format";
+import { Icon } from "@/components/icon";
+import { CATEGORY_COLORS, colors, layout, radius, shadow, space, type } from "@/constants/theme";
+import { api } from "@/convex/_generated/api";
+import { CATEGORIES } from "@/convex/lib/categories";
+import { friendsLine, shortWhen } from "@/lib/format";
 
-export type CardEvent = {
-  _id: Id<"events">;
-  title: string;
-  startTime: number;
-  endTime?: number;
-  city: string;
-  isOnline: boolean;
-  eventType: Doc<"events">["eventType"];
-  investorScore: number;
-  distanceKm?: number | null;
-  matched?: string[];
-  audience?: Doc<"events">["audience"];
-  imageUrl?: string;
-  organizer?: string;
-  organizerLogoUrl?: string;
-  hostCompany?: HostCompany;
-};
+export type EventCardData = NonNullable<FunctionReturnType<typeof api.events.feed>>[number];
 
-const interestLabel = (id: string) => INTERESTS.find((i) => i.id === id)?.label ?? id;
+const CATEGORY = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+const THUMB = 64;
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-type Props = { event: CardEvent; accessory?: ReactNode; dimmed?: boolean };
-
-export function EventCard({ event, accessory, dimmed }: Props) {
-  const badge = dateBadge(event.startTime);
-  const where = event.distanceKm === undefined && !event.isOnline ? event.city : formatDistance(event.distanceKm ?? null, event.isOnline);
-  const matched = (event.matched ?? []).slice(0, 2).map(interestLabel);
-  const tags = [...matched];
-  if (event.audience?.includes("students")) tags.push("Student-led");
+/** Photo when the source has one, otherwise a tear-off calendar date tinted by category. */
+function Thumb({ event }: { event: EventCardData }) {
+  if (event.imageUrl) return <Image source={{ uri: event.imageUrl }} style={styles.thumb} contentFit="cover" transition={150} />;
+  const color = CATEGORY_COLORS[event.category];
+  const d = new Date(event.startTime);
   return (
-    <View style={[styles.card, dimmed && styles.dimmed]}>
+    <View style={[styles.thumb, styles.tile, { backgroundColor: `${color}14` }]}>
+      <Text style={[styles.tileMonth, { color }]}>{MONTHS[d.getMonth()]}</Text>
+      <Text style={[styles.tileDay, type.numeric]}>{d.getDate()}</Text>
+    </View>
+  );
+}
+
+export function EventCard({ event }: { event: EventCardData }) {
+  const toggleSave = useMutation(api.saves.toggle);
+  const place = event.isOnline ? "Online" : event.venue?.split(/[.:]\s/)[0];
+  // The card and the bookmark are sibling buttons: a button inside a button is invalid HTML on web.
+  return (
+    <View style={styles.card}>
       <Pressable
-        testID={`event-card-${event._id}`}
+        testID={`event-${event._id}`}
         accessibilityRole="button"
-        accessibilityLabel={event.title}
         onPress={() => router.push({ pathname: "/event/[id]", params: { id: event._id } })}
-        style={({ pressed }) => [styles.press, !!accessory && { paddingRight: 44 }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, pressed && { opacity: 0.7 }]}
       >
-        <EventThumb testID={`event-thumb-${event._id}`} event={event} size={72}>
-          <View style={styles.date}>
-            <Text style={styles.month}>{badge.month}</Text>
-            <Text style={styles.day}>{badge.day}</Text>
-          </View>
-        </EventThumb>
+        <Thumb event={event} />
         <View style={styles.body}>
-          <View style={styles.kind}>
-            <EventTypeBadge eventType={event.eventType} size={20} />
-            <Text style={styles.kindText}>{EVENT_TYPE_META[event.eventType].label}</Text>
+          <View style={styles.topRow}>
+            <Text style={[styles.when, type.numeric]} numberOfLines={1}>
+              {shortWhen(event)}
+            </Text>
+            {event.freeFood ? <Text style={styles.food}>Free food</Text> : null}
           </View>
           <Text style={styles.title} numberOfLines={2}>
             {event.title}
           </Text>
-          <HostLine event={event} size={16} />
-          <Text style={styles.sub} numberOfLines={1}>
-            {relativeDay(event.startTime, event.endTime)}
-            {where ? ` · ${where}` : ""}
+          <Text style={styles.meta} numberOfLines={1}>
+            {place ?? event.organizer ?? CATEGORY[event.category].label}
           </Text>
-          <View style={styles.row}>
-            {tags.map((t) => (
-              <View key={t} style={styles.tag}>
-                <Text style={styles.tagText}>{t}</Text>
-              </View>
-            ))}
-            <InvestorBadge score={event.investorScore} />
-          </View>
+          {event.friendsGoing.length > 0 ? (
+            <View style={styles.friends}>
+              <Icon name="users" size={13} color={colors.green} />
+              <Text style={styles.friendsText} numberOfLines={1}>
+                {friendsLine(event.friendsGoing)}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </Pressable>
-      {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
-      <GoingButton event={event} />
+      <Pressable
+        testID={`save-${event._id}`}
+        accessibilityRole="button"
+        accessibilityLabel={event.saved ? "Unsave" : "Save"}
+        hitSlop={8}
+        onPress={() => toggleSave({ eventId: event._id })}
+        style={({ pressed }) => [styles.save, pressed && { opacity: 0.5 }]}
+      >
+        <Icon name={event.saved ? "bookmark-filled" : "bookmark"} size={20} color={event.saved ? colors.brand : colors.subtle} />
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", ...shadow.card },
-  press: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: layout.cardPadding },
-  pressed: { backgroundColor: "#F7F7F8" },
-  accessory: { position: "absolute", top: 8, right: 8 },
-  dimmed: { opacity: 0.6 },
-  date: { position: "absolute", left: 4, bottom: 4, flexDirection: "row", alignItems: "baseline", gap: 3, paddingHorizontal: 5, paddingVertical: 1, borderRadius: radius.xs, backgroundColor: colors.surface, ...shadow.plate },
-  month: { fontSize: 10, fontWeight: "600", letterSpacing: 0.3, color: colors.brand },
-  day: { fontSize: 13, fontWeight: "600", lineHeight: 17, color: colors.ink, ...type.numeric },
-  body: { flex: 1, minWidth: 0, gap: 4 },
-  kind: { flexDirection: "row", alignItems: "center", gap: 6 },
-  kindText: { ...type.tag, fontWeight: "500", color: colors.muted },
-  title: { ...type.cardTitle, color: colors.ink, letterSpacing: -0.15 },
-  sub: { ...type.meta, ...type.numeric, color: colors.muted },
-  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 4 },
-  tag: { height: 22, paddingHorizontal: 8, borderRadius: radius.tag, backgroundColor: colors.secondary, justifyContent: "center" },
-  tagText: { ...type.tag, color: colors.muted },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    marginBottom: layout.cardGap,
+    ...shadow.card,
+  },
+  main: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
+  thumb: { width: THUMB, height: THUMB, borderRadius: radius.sm, backgroundColor: colors.secondary },
+  tile: { alignItems: "center", justifyContent: "center" },
+  tileMonth: { ...type.tag, fontWeight: "700", letterSpacing: 0.8 },
+  tileDay: { fontSize: 24, lineHeight: 28, fontWeight: "600", color: colors.ink },
+  body: { flex: 1, minWidth: 0, gap: 2 },
+  topRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  when: { ...type.label, color: colors.brand, flexShrink: 1 },
+  food: {
+    ...type.tag,
+    color: colors.gold,
+    backgroundColor: colors.goldSoft,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radius.tag,
+    overflow: "hidden",
+  },
+  title: { ...type.cardTitle, color: colors.ink },
+  meta: { ...type.meta, color: colors.muted },
+  friends: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
+  friendsText: { ...type.tag, color: colors.green, flexShrink: 1 },
+  save: { alignSelf: "stretch", justifyContent: "center", paddingHorizontal: space.md },
 });

@@ -1,4 +1,4 @@
-export const ROBOTS_USER_AGENT = "CAC-EventsBot";
+export const ROBOTS_USER_AGENT = "TreeCalendarBot";
 
 type Rule = { allow: boolean; pattern: string };
 type Group = { agents: string[]; rules: Rule[] };

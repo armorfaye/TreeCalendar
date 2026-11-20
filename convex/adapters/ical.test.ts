@@ -64,9 +64,9 @@ describe("ical adapter", () => {
 
   it("emits events that pass the RawEvent validator", async () => {
     const t = convexTest(schema, modules);
-    await t.mutation(internal.ingest.ensureFeeds, {});
+    await t.mutation(internal.seed.run, { demo: false });
     const feedId = (await t.run((ctx) => ctx.db.query("feeds").first()))!._id;
-    const items = platforms.flatMap((p) => p.expected).map((raw) => ({ raw, event: null }));
+    const items = platforms.flatMap((p) => p.expected).map((raw) => ({ raw, event: null, hash: "h" }));
     await t.mutation(internal.ingest.store, { feedId, items });
     expect(await t.run(async (ctx) => (await ctx.db.query("raw_listings").collect()).length)).toBe(items.length);
   });

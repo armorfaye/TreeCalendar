@@ -1,95 +1,58 @@
-import { getAuthSessionId, getAuthUserId } from "@convex-dev/auth/server";
-import { ConvexError, v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
-import { mutation, query, type QueryCtx } from "./_generated/server";
-import { CONTACT_FIELDS, checkContactField } from "./lib/contact";
-import { PROFILE_FIELDS, checkProfileField } from "./lib/profile";
-import { role } from "./schema";
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { INTEREST_IDS, isInterest } from "./lib/categories";
+import { friendshipsOf } from "./lib/friends";
+import { currentUser, requireUser } from "./lib/me";
 
-export const get = query({
-  args: { deviceId: v.string() },
-  handler: (ctx, { deviceId }) =>
-    ctx.db
-      .query("users")
-      .withIndex("by_device", (q) => q.eq("deviceId", deviceId))
-      .unique(),
-});
-
-export const upsert = mutation({
-  args: {
-    deviceId: v.string(),
-    role,
-    interests: v.array(v.string()),
-    city: v.string(),
-    lat: v.number(),
-    lng: v.number(),
-    locationSource: v.union(v.literal("device"), v.literal("city")),
-    radiusKm: v.optional(v.number()),
-    name: v.optional(v.string()),
-    email: v.optional(v.string()),
-    phone: v.optional(v.string()),
-    affiliation: v.optional(v.string()),
-    linkedin: v.optional(v.string()),
-    priorRoles: v.optional(v.string()),
-    experience: v.optional(v.string()),
-  },
-  returns: v.id("users"),
-  handler: async (ctx, args) => {
-    const existing = await ctx.db
-      .query("users")
-      .withIndex("by_device", (q) => q.eq("deviceId", args.deviceId))
-      .unique();
-    const doc = {
-      ...args, radiusKm: args.radiusKm ?? existing?.radiusKm, updatedAt: Date.now(),
-      workEmail: existing?.workEmail, workDomain: existing?.workDomain,
-      workEmailVerifiedAt: existing?.workEmailVerifiedAt, workEmailVerifiedVia: existing?.workEmailVerifiedVia,
-      friendCode: existing?.friendCode,
-    };
-    for (const field of CONTACT_FIELDS) {
-      const raw = args[field];
-      if (raw === undefined) {
-        doc[field] = existing?.[field];
-        continue;
-      }
-      const result = checkContactField(field, raw);
-      if ("error" in result) throw new ConvexError({ field, message: result.error });
-      if (field === "email" && existing && result.value !== existing.email && (await hasAccount(ctx, existing._id))) {
-        throw new ConvexError({ field, message: "Your email is how you sign in, so it can't be changed yet" });
-      }
-      doc[field] = result.value || undefined;
-    }
-    for (const field of PROFILE_FIELDS) {
-      const raw = args[field];
-      if (raw === undefined) {
-        doc[field] = existing?.[field];
-        continue;
-      }
-      const result = checkProfileField(field, raw);
-      if ("error" in result) throw new ConvexError({ field, message: result.error });
-      doc[field] = result.value || undefined;
-    }
-    if (existing) {
-      await ctx.db.replace(existing._id, doc);
-      return existing._id;
-    }
-    return ctx.db.insert("users", doc);
-  },
-});
-
-const hasAccount = async (ctx: QueryCtx, userId: Id<"users">) =>
-  (await ctx.db
-    .query("authAccounts")
-    .withIndex("userIdAndProvider", (q) => q.eq("userId", userId))
-    .first()) !== null;
-
-export const accountDeviceId = query({
+export const me = query({
   args: {},
-  returns: v.union(v.string(), v.null()),
   handler: async (ctx) => {
-    const [userId, sessionId] = await Promise.all([getAuthUserId(ctx), getAuthSessionId(ctx)]);
-    if (!userId || !sessionId) return null;
-    const session = await ctx.db.get(sessionId);
-    if (!session || session.userId !== userId || session.expirationTime < Date.now()) return null;
-    return (await ctx.db.get(userId))?.deviceId ?? null;
+    const user = await currentUser(ctx);
+    if (!user) return null;
+    return {
+      _id: user._id,
+      name: user.name ?? null,
+      email: user.email,
+      sunetId: user.sunetId,
+      image: user.image ?? null,
+      interests: user.interests,
+      onboarded: user.onboardedAt !== undefined,
+    };
+  },
+});
+
+export const setInterests = mutation({
+  args: { interests: v.array(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, { interests }) => {
+    const user = await requireUser(ctx);
+    const clean = [...new Set(interests.filter(isInterest))].slice(0, INTEREST_IDS.length);
+    await ctx.db.patch(user._id, { interests: clean, onboardedAt: user.onboardedAt ?? Date.now() });
+    return null;
+  },
+});
+
+/** Removes the student and everything tied to them: saves, going, friendships, sign-in sessions. */
+export const deleteAccount = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const owned = await Promise.all([
+      ctx.db.query("saves").withIndex("by_user", (q) => q.eq("userId", user._id)).collect(),
+      ctx.db.query("going").withIndex("by_user_event", (q) => q.eq("userId", user._id)).collect(),
+      ctx.db.query("rate_limits").withIndex("by_user_kind", (q) => q.eq("userId", user._id)).collect(),
+      friendshipsOf(ctx, user._id),
+      ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user._id)).collect(),
+    ]);
+    for (const rows of owned) for (const row of rows) await ctx.db.delete(row._id);
+    const sessions = await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", user._id)).collect();
+    for (const session of sessions) {
+      const tokens = await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", session._id)).collect();
+      for (const token of tokens) await ctx.db.delete(token._id);
+      await ctx.db.delete(session._id);
+    }
+    await ctx.db.delete(user._id);
+    return null;
   },
 });

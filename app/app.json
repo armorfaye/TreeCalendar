@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Scout",
-    "slug": "cac-scout",
+    "name": "TreeCalendar",
+    "slug": "treecalendar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cac-scout",
+    "scheme": "treecalendar",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.cac.scout"
+      "bundleIdentifier": "edu.treecalendar.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,11 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.cac.scout",
-      "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
-      ]
+      "package": "edu.treecalendar.app"
     },
     "web": {
       "output": "single",
@@ -34,19 +30,19 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F5F3EE",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Scout uses your location to sort nearby events by distance."
-        }
-      ],
       "expo-secure-store",
-      "expo-video"
+      "expo-web-browser",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "TreeCalendar adds events you choose to your calendar."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

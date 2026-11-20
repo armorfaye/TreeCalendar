@@ -1,199 +1,169 @@
-import { useConvex, useQuery } from "convex/react";
-import { Redirect, router, type ErrorBoundaryProps } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useAction, useQuery } from "convex/react";
+import { useMemo, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { Chip } from "@/components/chip";
-import { AttendancePrompt } from "@/components/attendance";
+import { DateSheet, describeChoice } from "@/components/date-sheet";
 import { EventCard } from "@/components/event-card";
-import { EmptyState } from "@/components/feed/empty-state";
-import { Segmented } from "@/components/segmented";
-import { SkeletonCards } from "@/components/feed/skeleton";
-import { AddEventButton } from "@/components/links/add-event-button";
-import { AlertIcon, PinIcon, SearchIcon, SignalIcon } from "@/components/icons";
-import { colors, layout, radius, type } from "@/constants/theme";
+import { Icon } from "@/components/icon";
+import { Brand, Chip, Empty, SectionHeader, Screen } from "@/components/ui";
+import { colors, layout, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
-import { RADIUS_OPTIONS, radiusLabel, useDeviceId, useSearchRadius } from "@/lib/device";
-import { groupBySection } from "@/lib/format";
+import type { FeedFilter } from "@/convex/events";
+import { CATEGORIES, INTERESTS } from "@/convex/lib/categories";
+import { groupByDay } from "@/lib/format";
 
-type Filter = "all" | "investors" | "week" | "hackathons" | "pitch" | "networking";
+const DEFAULT: FeedFilter = { when: "today" };
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "investors", label: "Investors likely" },
-  { id: "week", label: "This week" },
-  { id: "hackathons", label: "Hackathons" },
-  { id: "pitch", label: "Pitch" },
-  { id: "networking", label: "Networking" },
-];
-
-const RADII = RADIUS_OPTIONS.map((o) => ({ value: o.km, label: o.label, testID: `radius-${o.km}` }));
-const WIDEST_KM = Math.max(...RADIUS_OPTIONS.map((o) => o.km));
-
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <View style={[styles.apphead, styles.pad]}>
-        <Text style={styles.h1}>For you</Text>
-      </View>
-      <EmptyState
-        testID="feed-error"
-        tone="danger"
-        icon={<AlertIcon color={colors.danger} />}
-        title="Couldn't load events"
-        body={error.message.includes("network") || error.message.includes("fetch") ? "No connection. Check your network and try again" : "Something went wrong on our side. Try again in a moment"}
-        action={{ label: "Try again", onPress: retry, testID: "feed-retry" }}
-      />
-    </SafeAreaView>
-  );
+/** "Tonight · Free food · AI & CS · “Gates”" for the active ask. */
+function describe(filter: FeedFilter) {
+  return [
+    describeChoice(filter),
+    filter.freeFood ? "Free food" : null,
+    filter.category ? CATEGORIES.find((c) => c.id === filter.category)?.label : null,
+    ...(filter.tags ?? []).map((t) => INTERESTS.find((i) => i.id === t)?.label),
+    filter.search ? `“${filter.search}”` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export default function Feed() {
-  const deviceId = useDeviceId();
-  const convex = useConvex();
-  const [filter, setFilter] = useState<Filter>("all");
-  const { radiusKm, setRadiusKm } = useSearchRadius();
-  const [refreshing, setRefreshing] = useState(false);
-  const [slow, setSlow] = useState(false);
-  const args = deviceId ? { deviceId, filter, radiusKm } : "skip";
-  const feed = useQuery(api.feed.ranked, args);
+  const [filter, setFilter] = useState<FeedFilter>(DEFAULT);
+  const [question, setQuestion] = useState("");
+  const [asked, setAsked] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const ask = useAction(api.ask.parse);
+  const events = useQuery(api.events.feed, { filter });
 
-  useEffect(() => {
-    if (feed !== undefined) return;
-    const t = setTimeout(() => setSlow(true), 8000);
-    return () => {
-      clearTimeout(t);
-      setSlow(false);
-    };
-  }, [feed]);
+  const patch = (next: Partial<FeedFilter>) => setFilter((f) => ({ ...f, ...next }));
+  const clearAsk = () => {
+    setAsked(null);
+    setQuestion("");
+    setFilter((f) => ({ when: f.when, dates: f.dates, forYou: f.forYou }));
+  };
 
-  const events = useMemo(() => feed?.events ?? [], [feed]);
-  const sections = useMemo(() => groupBySection(events), [events]);
-
-  if (feed === null) return <Redirect href="/onboarding" />;
-
-  const onRefresh = async () => {
-    if (!deviceId) return;
-    setRefreshing(true);
+  const submit = async () => {
+    const text = question.trim();
+    if (!text) return clearAsk();
+    setAsking(true);
     try {
-      await convex.query(api.feed.ranked, { deviceId, filter, radiusKm });
+      const { by: _by, ...parsed } = await ask({ text });
+      setFilter({ ...parsed, forYou: filter.forYou });
+      setAsked(text);
+    } catch {
+      setAsked(null);
     } finally {
-      setRefreshing(false);
+      setAsking(false);
     }
   };
 
-  const radius = radiusLabel(radiusKm);
+  const sections = useMemo(() => {
+    if (!events) return [];
+    return filter.forYou ? [{ title: "Picked for you", data: events }] : groupByDay(events);
+  }, [events, filter.forYou]);
 
-  const header = (
-    <View>
-      <View style={styles.apphead}>
-        <Text style={styles.h1}>For you</Text>
-        <Pressable
-          testID="location-pill"
-          accessibilityRole="button"
-          accessibilityLabel={`Location ${feed?.city ?? ""}, ${radius}. Change`}
-          onPress={() => router.push("/profile")}
-          style={styles.locbtn}
-        >
-          <PinIcon size={14} color={colors.brand} />
-          <Text style={styles.locText} numberOfLines={1}>
-            {feed?.city ?? "Nearby"} · {radius}
-          </Text>
-        </Pressable>
-        <AddEventButton />
+  return (
+    <Screen>
+      <View style={styles.header}>
+        <Brand />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-        {FILTERS.map((f) => (
+
+      <View style={styles.askBox}>
+        <Icon name="search" size={18} color={colors.subtle} />
+        <TextInput
+          testID="ask-input"
+          value={question}
+          onChangeText={setQuestion}
+          onSubmitEditing={submit}
+          placeholder="Ask: free food tonight near Gates"
+          placeholderTextColor={colors.subtle}
+          returnKeyType="search"
+          style={styles.askInput}
+          maxLength={200}
+        />
+        {asking ? <ActivityIndicator size="small" color={colors.brand} /> : null}
+        {!asking && (question || asked) ? (
+          <Pressable accessibilityLabel="Clear" hitSlop={8} onPress={clearAsk}>
+            <Icon name="x" size={18} color={colors.subtle} />
+          </Pressable>
+        ) : null}
+      </View>
+      {asked ? (
+        <Text testID="ask-summary" style={styles.summary}>
+          Showing {describe(filter)}
+        </Text>
+      ) : null}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
+        <Pressable testID="when-button" accessibilityRole="button" accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={({ pressed }) => [styles.dateButton, pressed && { opacity: 0.7 }]}>
+          <Icon name="calendar" size={16} color={colors.white} />
+          <Text style={styles.dateText}>{describeChoice(filter)}</Text>
+          <Icon name="chevron-down" size={14} color={colors.white} strokeWidth={2} />
+        </Pressable>
+        <View style={styles.sep} />
+        <Chip testID="filter-for-you" label="For you" selected={!!filter.forYou} onPress={() => patch({ forYou: !filter.forYou })} />
+        <Chip testID="filter-free-food" label="Free food" selected={!!filter.freeFood} onPress={() => patch({ freeFood: filter.freeFood ? undefined : true })} />
+        {CATEGORIES.filter((c) => c.id !== "other").map((c) => (
           <Chip
-            key={f.id}
-            size="filter"
-            testID={`filter-${f.id}`}
-            label={f.label}
-            selected={filter === f.id}
-            onPress={() => setFilter(f.id)}
-            icon={f.id === "investors" ? <SignalIcon size={13} color={filter === f.id ? colors.brandInk : colors.gold} /> : undefined}
+            key={c.id}
+            testID={`category-${c.id}`}
+            label={c.label}
+            selected={filter.category === c.id}
+            onPress={() => patch({ category: filter.category === c.id ? undefined : c.id })}
           />
         ))}
       </ScrollView>
-      <View style={styles.radiusRow}>
-        <Text style={styles.radiusLabel}>Within</Text>
-        <View style={{ flex: 1 }}>
-          <Segmented accessibilityLabel="Distance" options={RADII} value={radiusKm} onChange={setRadiusKm} />
-        </View>
-      </View>
-      {feed && events.length ? (
-        <Text testID="feed-meta" style={styles.meta}>
-          {events.length} events · ranked by interest, date, and distance
-        </Text>
-      ) : null}
-      <AttendancePrompt />
-    </View>
-  );
 
-  const empty =
-    feed === undefined ? (
-      <View>
-        <SkeletonCards />
-        {slow ? <Text style={styles.slow}>Still connecting. Check your connection</Text> : null}
-      </View>
-    ) : filter !== "all" ? (
-      <EmptyState
-        testID="feed-empty-filter"
-        icon={<SearchIcon color={colors.brand} />}
-        title="Nothing matches this filter"
-        body="Try another filter or clear it to see everything"
-        action={{ label: "Clear filter", onPress: () => setFilter("all"), testID: "clear-filter" }}
-      />
-    ) : (
-      <EmptyState
-        testID="feed-empty"
-        icon={<SearchIcon color={colors.brand} />}
-        title="No events near you yet"
-        body="We check new listings every hour. Try a wider area or add interests"
-        action={
-          radiusKm < WIDEST_KM
-            ? { label: "Search the whole Bay Area", onPress: () => setRadiusKm(WIDEST_KM), testID: "widen" }
-            : { label: "Add interests", onPress: () => router.push("/profile"), testID: "add-interests" }
-        }
-      />
-    );
+      {picking ? <DateSheet visible value={filter} onClose={() => setPicking(false)} onChange={(next) => setFilter((f) => ({ ...f, when: next.when, dates: next.dates }))} /> : null}
 
-  return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <SectionList
-        testID="feed-list"
-        sections={sections}
-        keyExtractor={(e) => e._id}
-        stickySectionHeadersEnabled={false}
-        contentContainerStyle={styles.list}
-        ItemSeparatorComponent={() => <View style={{ height: layout.cardGap }} />}
-        renderSectionHeader={({ section }) => (
-          <Text testID={`section-${section.title}`} accessibilityRole="header" style={styles.sectionHead}>
-            {section.title}
-          </Text>
-        )}
-        renderItem={({ item }) => <EventCard event={item} />}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} />}
-      />
-    </SafeAreaView>
+      {events === undefined ? (
+        <ActivityIndicator style={{ marginTop: 48 }} color={colors.brand} />
+      ) : (
+        <SectionList
+          testID="feed-list"
+          sections={sections}
+          keyExtractor={(e) => e._id}
+          renderItem={({ item }) => <EventCard event={item} />}
+          renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
+          stickySectionHeadersEnabled={false}
+          contentContainerStyle={styles.list}
+          keyboardDismissMode="on-drag"
+          ListEmptyComponent={<Empty title="Nothing here yet" body="Try a different day or clear a filter." />}
+        />
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  header: { paddingHorizontal: layout.screenPadding, paddingTop: space.sm, paddingBottom: space.md },
+  askBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    marginHorizontal: layout.screenPadding,
+    paddingHorizontal: space.md,
+    height: 44,
+    borderRadius: radius.input,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  askInput: { flex: 1, ...type.body, color: colors.ink, paddingVertical: 0 },
+  summary: { ...type.meta, color: colors.muted, marginHorizontal: layout.screenPadding, marginTop: space.sm },
+  chipRow: { flexGrow: 0, flexShrink: 0, marginTop: space.sm },
+  chips: { gap: space.sm, paddingHorizontal: layout.screenPadding, alignItems: "center" },
+  dateButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: layout.filterChipHeight,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.ink,
+  },
+  dateText: { ...type.label, color: colors.white },
+  sep: { width: StyleSheet.hairlineWidth, height: 20, backgroundColor: colors.lineStrong },
   list: { paddingHorizontal: layout.screenPadding, paddingBottom: 40 },
-  apphead: { flexDirection: "row", alignItems: "center", gap: 8, height: 52 },
-  pad: { paddingHorizontal: layout.screenPadding },
-  h1: { ...type.screenTitle, color: colors.ink, flex: 1 },
-  locbtn: { flexDirection: "row", alignItems: "center", gap: 4, height: 32, maxWidth: 200, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.secondary },
-  locText: { fontSize: 13, fontWeight: "500", color: colors.ink },
-  filters: { gap: 8, paddingTop: 8, paddingBottom: 12, paddingRight: layout.screenPadding },
-  radiusRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 12 },
-  radiusLabel: { ...type.meta, fontWeight: "500", color: colors.muted },
-  meta: { fontSize: 12, color: colors.subtle, paddingBottom: 4 },
-  sectionHead: { fontSize: 13, fontWeight: "600", color: colors.muted, paddingTop: 14, paddingBottom: 8 },
-  slow: { ...type.meta, color: colors.muted, textAlign: "center", marginTop: 16 },
 });

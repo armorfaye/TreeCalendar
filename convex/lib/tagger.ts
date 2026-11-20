@@ -1,143 +1,137 @@
-import type { Infer } from "convex/values";
-import type { audience, eventType } from "../schema";
-
-export type EventType = Infer<typeof eventType>;
-export type Audience = Infer<typeof audience>;
+import { isCategory, isInterest, type Category, type Interest } from "./categories";
 
 export type TaggerInput = {
   title: string;
   description: string;
   organizer?: string;
-  hosts: string[];
+  /** Source labels. Localist sends event types, subjects, and "audience:<name>" entries. */
   sourceTags: string[];
   sourceEventType?: string;
 };
 
 export type Enrichment = {
-  tags: string[];
-  eventType: EventType;
-  audience: Audience[];
-  investorScore: number;
-  investorSignals: string[];
+  category: Category;
+  tags: Interest[];
+  freeFood: boolean;
+  forStudents: boolean;
 };
 
 export interface Enricher {
-  enrich(input: TaggerInput): Promise<Enrichment>;
+  enrich(inputs: TaggerInput[]): Promise<Enrichment[]>;
 }
 
-const TYPE_RULES: [EventType, RegExp][] = [
-  ["demo_day", /\bdemo ?(days?|nights?)\b/i],
-  ["pitch_competition", /\b(pitch(es|ing)?|pitch[- ]?(off|night|competition|comp)|startup competition|shark tank|venture competition)\b/i],
-  ["hackathon", /\b(hackathons?|hack ?(night|day|week)|buildathon|build ?night|game jam|codefest)\b/i],
-  ["career_fair", /\b(career fair|job fair|career expo|recruiting (night|event|mixer)|internship fair)\b/i],
-  ["conference", /\b(summit|conference|symposium|expo|[a-z]+\/con|con 20\d\d)\b/i],
-  ["workshop", /\b(workshop|bootcamp|office hours|masterclass|hands-on|tutorial|clinic)\b/i],
-  ["talk", /\b(fireside|panel|talk|lecture|keynote|ama|book club|in conversation|speaker series)\b/i],
-  ["networking", /\b(networking|mixer|meetup|happy hour|dinner|brunch|breakfast|coffee|founders at the table|after hours|industry night|community night|roundtable)\b/i],
-  ["social", /\b(rave|golf|vinyl|party|yoga|concert|ceramics|run club|wine|karaoke)\b/i],
+/** Localist "event_types" names (and similar labels from other sources) to our category. */
+const SOURCE_TYPE_RULES: [Category, RegExp][] = [
+  ["career", /career|job|recruit|internship|info(rmation)? session/i],
+  ["sports", /athletic|sport|game|intramural|recreation|fitness/i],
+  ["wellness", /wellness|health\/wellness|meditation|mindful/i],
+  ["workshop", /workshop|training|class(?!\/seminar)|hands[- ]on/i],
+  ["arts", /performance|concert|exhibition|film|screening|theat(er|re)|tour|reading|dance|music/i],
+  ["talk", /lecture|presentation|talk|seminar|colloquium|conference|symposium|panel|forum/i],
+  ["social", /social|reception|party|celebration|festival|mixer/i],
+  ["community", /meeting|religious|service|volunteer|ceremony|community|cultural/i],
 ];
 
-const TAG_RULES: [string, RegExp][] = [
-  ["hackathons", /\b(hackathons?|hack ?(night|day|week)|buildathon|build ?night|devpost|game jam)\b/i],
-  ["pitch", /\b(pitch(es|ing)?|demo ?(days?|nights?)|startup competition|venture competition|shark tank)\b/i],
-  ["vc", /\b(vcs?|venture|investors?|angels?|fundrais\w*|seed round|series [ab]|term sheets?|lps?)\b/i],
-  ["networking", /\b(networking|mixer|meetup|happy hour|dinner|brunch|coffee chat|community|roundtable|industry night)\b/i],
-  ["founders", /\b(founders?|startups?|entrepreneur\w*|fireside|ceos?|yc)\b/i],
-  ["ai", /\b(ai|a\.i\.|artificial intelligence|machine learning|ml|llms?|gpt|agents?|agentic|genai|deep learning|inference|openai|anthropic|backprop|neural)\b/i],
-  ["fintech", /\b(fintech|payments?|banking|finance|financial|stripe|insurtech)\b/i],
-  ["climate", /\b(climate|sustainab\w*|energy|carbon|cleantech|planetary|decarboni\w*)\b/i],
-  ["health", /\b(health\w*|bio\w*|medical|medtech|clinical|life sciences?|genomics?)\b/i],
-  ["crypto", /\b(crypto\w*|web3|blockchain|ethereum|solana|bitcoin|defi|onchain)\b/i],
-  ["hardware", /\b(hardware|robot\w*|physical ai|iot|embedded|drones?|ar\/vr|vr|xr)\b/i],
-  ["design", /\b(design\w*|ux|ui\/ux|figma|product management|creative)\b/i],
-  ["careers", /\b(careers?|internships?|interns?|recruit\w*|hiring|jobs?|resume)\b/i],
+const TITLE_TYPE_RULES: [Category, RegExp][] = [
+  ["career", /\b(career fair|info(rmation)? session|recruiting|internship|resume|coffee chat|networking night)\b/i],
+  ["sports", /\b(vs\.?|versus|game day|tailgate|intramural|cardinal (football|basketball|soccer|volleyball|baseball)|big game)\b/i],
+  ["wellness", /\b(yoga|meditation|mindfulness|wellness|mental health|recovery meeting|sleep|stress)\b/i],
+  ["workshop", /\b(workshop|bootcamp|hands-on|tutorial|office hours|study (hall|session)|hackathon|build night)\b/i],
+  ["arts", /\b(concert|recital|ensemble|orchestra|choir|chorus|symphony|jazz|a cappella|exhibition|gallery|museum|screening|film|theat(er|re)|play|musical|dance|poetry|open mic|art)\b/i],
+  ["talk", /\b(lecture|talk|seminar|colloquium|symposium|panel|fireside|keynote|book (talk|launch)|in conversation|speaker|series)\b/i],
+  ["social", /\b(party|mixer|social|formal|happy hour|game night|trivia|karaoke|celebration|festival|brunch|dinner|bbq|barbecue|study break)\b/i],
+  ["community", /\b(volunteer|service|vigil|worship|mass|shabbat|iftar|potluck|town hall|community|cultural|heritage)\b/i],
 ];
 
-const VC_FIRMS = [
-  "Y Combinator", "YC", "a16z", "Andreessen Horowitz", "Sequoia", "Accel", "Greylock", "Kleiner Perkins",
-  "Lightspeed", "Index Ventures", "General Catalyst", "Founders Fund", "Pear VC", "SV Angel",
-  "First Round Capital", "Khosla Ventures", "Bessemer", "Jackson Square Ventures", "Initialized Capital",
-  "Dorm Room Fund", "South Park Commons", "8VC", "Floodgate", "Felicis", "Lux Capital", "Redpoint",
-  "Menlo Ventures", "CRV", "Uncork Capital", "Afore Capital", "Village Global", "BoxGroup", "Soma Capital",
-  "The House Fund", "StartX", "Berkeley SkyDeck", "SkyDeck",
+const INTEREST_RULES: [Interest, RegExp][] = [
+  ["ai", /\b(ai|a\.i\.|artificial intelligence|machine learning|ml|llms?|deep learning|computer science|cs ?\d{2,3}|robotics?|software|data science|algorithms?|hci)\b/i],
+  ["startups", /\b(startups?|founders?|entrepreneur\w*|venture|vc|pitch|demo day|startx|bases|accelerator)\b/i],
+  ["science", /\b(physics|chemistry|biology|neuroscience|astronomy|math(ematics)?|geolog\w*|ocean\w*|materials|quantum|science)\b/i],
+  ["health", /\b(health|medic\w*|clinical|patients?|biomedical|psychiatr\w*|nursing|public health|disease|cancer)\b/i],
+  ["climate", /\b(climate|sustainab\w*|energy|carbon|environment\w*|doerr|ecolog\w*)\b/i],
+  ["policy", /\b(policy|law|legal|politic\w*|government|democracy|election|economics?|hoover|fsi|international relations)\b/i],
+  ["humanities", /\b(history|philosoph\w*|literature|poetry|religio\w*|classics|linguistics|writing|book|author|humanities)\b/i],
+  ["music", /\b(music\w*|concerts?|recitals?|orchestra|choir|chorus|symphony|jazz|a cappella|band|dj|bing concert)\b/i],
+  ["visual-art", /\b(art|arts|exhibition|gallery|museum|cantor|anderson collection|film|screening|photograph\w*|design|printmaking)\b/i],
+  ["athletics", /\b(athletics|football|basketball|soccer|volleyball|baseball|softball|swimming|tennis|track|rowing|water polo|gymnastics|cardinal (vs|v\.))\b/i],
+  ["culture", /\b(cultural|heritage|diaspora|international students?|bechtel|asian|black|latin[aox]|indigenous|native|lgbtq\+?|queer|first-gen|identity)\b/i],
+  ["service", /\b(volunteer\w*|service|haas center|nonprofit|social impact|mentor\w*|tutor\w*|community engaged)\b/i],
 ];
 
-const firmPattern = (firm: string) => new RegExp(`(^|[^A-Za-z0-9])${firm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^A-Za-z0-9])`);
+const FOOD = "(food|pizza|lunch|dinner|breakfast|brunch|snacks?|refreshments|boba|coffee|tea|donuts?|bagels?|tacos?|burritos?|ice cream|dessert|treats|catering|meal|bbq|barbecue|cookies|acai( bowls?)?|bowls|smoothies|pancakes|waffles|cupcakes|cake|sandwiches|ramen|dumplings|sushi|burgers|wings|food truck)";
+const FREE_FOOD = new RegExp(
+  [
+    `\\bfree ${FOOD}\\b`,
+    `\\b${FOOD} (will be |is |are )?(provided|served|available|included)\\b`,
+    `\\b(light|complimentary) (refreshments|lunch|dinner|breakfast|snacks|bites)\\b`,
+    `\\breception to follow\\b`,
+    `\\b(lunch|dinner)( and | & )(learn|talk|discussion)\\b`,
+  ].join("|"),
+  "i",
+);
+const NO_FOOD = /\b(no|not) (food|refreshments|lunch|dinner)( (will be|is))? (provided|served)\b|\bbring your own (lunch|food)\b/i;
 
-const TYPE_BASE: Record<EventType, number> = {
-  demo_day: 75,
-  pitch_competition: 70,
-  conference: 30,
-  networking: 30,
-  hackathon: 25,
-  talk: 20,
-  career_fair: 10,
-  workshop: 10,
-  social: 5,
-  other: 5,
-};
+const STUDENT_AUDIENCE = /^audience:(students?|undergrad|graduate|everyone|general public|public|affiliates)/i;
+const NON_STUDENT_AUDIENCE = /^audience:/i;
+/** Only used when a listing has no audience labels; Stanford listings are open by default. */
+const STAFF_ONLY_TEXT = /\b(faculty|staff|employees?|postdocs?|alumni|patients?|clinicians?)( members)? only\b|\bfor (faculty|staff|employees|alumni) only\b|\bnot open to students\b/i;
+export const MAX_TAGS = 3;
 
-const RELEVANT_TYPES: EventType[] = ["hackathon", "pitch_competition", "demo_day", "career_fair", "networking", "conference"];
+/** Recruiting ads for paid studies and similar listings that aren't events a student would go to. */
+const NOT_AN_EVENT = /\b(research study|clinical (trial|study)|participants needed|study volunteers|seeking participants|eligibility screening|bill due|payment due|deadline|last day to)\b/i;
+/** Localist types for calendar dates rather than things to attend. */
+const NOT_AN_EVENT_TYPE = /^(academic dates|student billing dates|deadline)/i;
 
-const isEventType = (s: string | undefined): s is EventType => !!s && s in TYPE_BASE;
+/** Set by adapters whose source has an explicit "food provided" field (CardinalEngage). */
+export const FOOD_PROVIDED_TAG = "food-provided";
 
-export function classify(raw: TaggerInput): Enrichment {
-  const people = [raw.organizer ?? "", ...raw.hosts].join(" · ");
-  const text = [raw.title, raw.description, people, raw.sourceTags.join(" ")].join(" \n ");
-
-  const eventType = (isEventType(raw.sourceEventType) ? raw.sourceEventType : undefined) ?? TYPE_RULES.find(([, re]) => re.test(raw.title))?.[0] ?? TYPE_RULES.find(([, re]) => re.test(text))?.[0] ?? "other";
-
-  const tags = new Set(TAG_RULES.filter(([, re]) => re.test(text)).map(([tag]) => tag));
-  if (eventType === "hackathon") tags.add("hackathons");
-  if (eventType === "pitch_competition" || eventType === "demo_day") tags.add("pitch");
-  if (eventType === "career_fair") tags.add("careers");
-  if (eventType === "networking") tags.add("networking");
-
-  const signals: string[] = [];
-  let score = TYPE_BASE[eventType];
-  if (eventType === "demo_day") signals.push("Demo day format");
-  if (eventType === "pitch_competition") signals.push("Pitch competition format");
-
-  const hostedBy = VC_FIRMS.find((f) => firmPattern(f).test(people));
-  const mentioned = VC_FIRMS.find((f) => firmPattern(f).test(text));
-  if (hostedBy) {
-    score += 30;
-    signals.push(`Hosted by ${hostedBy}`);
-  } else if (mentioned) {
-    score += 20;
-    signals.push(`Mentions ${mentioned}`);
-  }
-  if (/\b(investors?|vcs?|venture capital(ists?)?|angels?|partners at)\b/i.test(text)) {
-    score += 15;
-    signals.push("Investors mentioned in listing");
-  }
-  if (/\b(judges?|judged by|judging panel)\b/i.test(text)) {
-    score += 10;
-    signals.push("Has a judging panel");
-  }
-  if (/\b(accelerator|incubator|cohort|batch|fellowship)\b/i.test(text)) {
-    score += 10;
-    signals.push("Accelerator or fellowship involved");
-  }
-  const investorScore = Math.min(100, score);
-  if (investorScore >= 60 || hostedBy) tags.add("vc");
-
-  const audience = new Set<Audience>();
-  if (eventType === "hackathon") audience.add("students").add("developers");
-  if (eventType === "pitch_competition" || eventType === "demo_day") audience.add("founders").add("investors");
-  if (investorScore >= 50) audience.add("investors");
-  if (/\b(students?|university|college|campus|undergrad\w*|stanford|berkeley|uc |mba)\b/i.test(text)) audience.add("students");
-  if (tags.has("founders")) audience.add("founders");
-  if (tags.has("careers")) audience.add("students");
-  if (audience.size === 0) audience.add("general");
-
-  return { tags: [...tags], eventType, audience: [...audience], investorScore, investorSignals: signals };
+export function isListingWorthShowing(input: Pick<TaggerInput, "title" | "sourceEventType">): boolean {
+  return !NOT_AN_EVENT.test(input.title) && !NOT_AN_EVENT_TYPE.test(input.sourceEventType ?? "");
 }
 
-export function isRelevant(e: Enrichment): boolean {
-  return e.tags.some((t) => t !== "networking") || RELEVANT_TYPES.includes(e.eventType);
+function categoryOf(input: TaggerInput): Category {
+  const labels = [input.sourceEventType, ...input.sourceTags.filter((t) => !NON_STUDENT_AUDIENCE.test(t))].filter((t): t is string => !!t);
+  for (const label of labels) {
+    for (const [category, re] of SOURCE_TYPE_RULES) if (re.test(label)) return category;
+  }
+  for (const [category, re] of TITLE_TYPE_RULES) if (re.test(input.title)) return category;
+  return "other";
 }
 
-export const rulesEnricher: Enricher = {
-  enrich: async (raw) => classify(raw),
-};
+export function rulesEnrich(input: TaggerInput): Enrichment {
+  const labels = input.sourceTags.filter((t) => !NON_STUDENT_AUDIENCE.test(t));
+  const text = [input.title, input.organizer ?? "", labels.join(" "), input.description.slice(0, 1500)].join("\n");
+  const audiences = input.sourceTags.filter((t) => NON_STUDENT_AUDIENCE.test(t));
+  const forStudents = audiences.length > 0 ? audiences.some((t) => STUDENT_AUDIENCE.test(t)) : !STAFF_ONLY_TEXT.test(text);
+  return {
+    category: categoryOf(input),
+    tags: topicsOf(input, labels),
+    freeFood: input.sourceTags.includes(FOOD_PROVIDED_TAG) || (FREE_FOOD.test(text) && !NO_FOOD.test(text)),
+    forStudents,
+  };
+}
+
+/** Title and labels say what an event is about; long descriptions mention everything, so only their opening counts. */
+function topicsOf(input: TaggerInput, labels: string[]): Interest[] {
+  const strong = [input.title, labels.join(" ")].join("\n");
+  const weak = [input.organizer ?? "", input.description.slice(0, 280)].join("\n");
+  const ranked = INTEREST_RULES.map(([id, re]) => ({ id, score: (re.test(strong) ? 2 : 0) + (re.test(weak) ? 1 : 0) })).filter((t) => t.score > 0);
+  return ranked
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_TAGS)
+    .map((t) => t.id);
+}
+
+export const rulesEnricher: Enricher = { enrich: async (inputs) => inputs.map(rulesEnrich) };
+
+/** Keeps only known ids from a model's answer; anything malformed falls back to the rules result. */
+export function sanitizeEnrichment(value: unknown, fallback: Enrichment): Enrichment {
+  if (!value || typeof value !== "object") return fallback;
+  const v = value as Record<string, unknown>;
+  return {
+    category: isCategory(v.category) ? v.category : fallback.category,
+    tags: Array.isArray(v.tags) ? [...new Set(v.tags.filter(isInterest))] : fallback.tags,
+    freeFood: typeof v.freeFood === "boolean" ? v.freeFood : fallback.freeFood,
+    forStudents: typeof v.forStudents === "boolean" ? v.forStudents : fallback.forStudents,
+  };
+}

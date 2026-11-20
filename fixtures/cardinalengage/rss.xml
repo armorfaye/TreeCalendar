@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:cg="https://www.campusgroups.com/rss_calendar">
+	<channel>
+		<title>stanfordu Events</title>
+		<link>https://cardinalengage.stanford.edu/events</link>
+		<description>Events calendar for stanfordu</description>
+		<pubDate>Fri, 20 Nov 2026 06:00:00 +0000</pubDate>
+		<generator>https://www.campusgroups.com</generator>
+		<language>en</language>
+		<item>
+			<eventId>2266474</eventId>
+			<eventUid>fa1522ceba9e706791a98dad467a4b9a</eventUid>
+			<groupId>54905</groupId>
+			<group>GSB MSx Student Association</group>
+			<coHostedGroupIds deprecated="deprecated"></coHostedGroupIds>
+			<groupType>GSB (Business School)</groupType>
+			<groupAcronym>GSBMSxSA</groupAcronym>
+			<eventDate>12/3/2026</eventDate>
+			<eventEndDate>12/3/2026</eventEndDate>
+			<eventTime>6:00pm</eventTime>
+			<eventEndTime>9:00pm</eventEndTime>
+			<locale></locale>
+			<title>MSx see you soon party</title>
+			<description>Social gathering after final exam</description>
+			<fullDescription>Social gathering after final exam</fullDescription>
+			<eventPhoto>/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhoto>
+			<eventPhotoAltText></eventPhotoAltText>
+			<eventPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhotoFullUrl>
+			<eventFlyerFullUrl></eventFlyerFullUrl>
+			<iCalLink>https://cardinalengage.stanford.edu/vcal?source=rss_feed&amp;type=ical&amp;school=stanfordu&amp;uid=fa1522ceba9e706791a98dad467a4b9a</iCalLink>
+			<eventLink>https://cardinalengage.stanford.edu/GSBMSxSA/rsvp?id=2266474</eventLink>
+			<eventExternalRegistrationLink></eventExternalRegistrationLink>
+			<eventType>Social</eventType>
+			<eventTypeId>4693566</eventTypeId>
+			<timeZone>-8</timeZone>
+			<timeZoneId>Pacific Standard Time</timeZoneId>
+			<publishLcd>0</publishLcd>
+			<publishCalendar>0</publishCalendar>
+			<publishSchoolWebsite>0</publishSchoolWebsite>
+			<eventLocation>Private Location (sign in to display)</eventLocation>
+			<locationType>On-Campus</locationType>
+			<allDayEvent>0</allDayEvent>
+			<approvalStatus>1</approvalStatus>
+			<approvalStatus2>2</approvalStatus2>
+			<eventDelete>0</eventDelete>
+			<eventTopicIds></eventTopicIds>
+			<eventTopics></eventTopics>
+			<eventTopicsSeparated>
+			</eventTopicsSeparated>
+			<privacyLevel>0</privacyLevel>
+			<privacyDisplayedTo>0</privacyDisplayedTo>
+			<publishOnHome>1</publishOnHome>
+			<eventStartDateTime>2026-12-03T18:00:00.0000000-08:00</eventStartDateTime>
+			<eventEndDateTime>2026-12-03T21:00:00.0000000-08:00</eventEndDateTime>
+			<eventPromoteTo></eventPromoteTo>
+			<cohostingGroupIds></cohostingGroupIds>
+			<cohostingGroupNames></cohostingGroupNames>
+			<link>https://cardinalengage.stanford.edu/GSBMSxSA/rsvp?id=2266474</link>
+			<category>Social</category>
+			<guid>https://cardinalengage.stanford.edu/GSBMSxSA/rsvp?id=2266474</guid>
+			<start>Fri, 04 Dec 2026 02:00:00 GMT</start>
+			<end>Fri, 04 Dec 2026 05:00:00 GMT</end>
+			<eventOriginalPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventOriginalPhotoFullUrl>
+			<eventOriginalFlyerFullUrl></eventOriginalFlyerFullUrl>
+			<externalRegistrationLink></externalRegistrationLink>
+			<foodProvided>0</foodProvided>
+		</item>
+<item>
+			<eventId>2266735</eventId>
+			<eventUid>65abc0a1e0f50b12063a1f031d6c2ef1</eventUid>
+			<groupId>54880</groupId>
+			<group>GSB Consumer &amp; Retail Club</group>
+			<coHostedGroupIds deprecated="deprecated"></coHostedGroupIds>
+			<groupType>GSB (Business School)</groupType>
+			<groupAcronym>GSBRetail</groupAcronym>
+			<eventDate>1/11/2027</eventDate>
+			<eventEndDate>1/11/2027</eventEndDate>
+			<eventTime>12:00pm</eventTime>
+			<eventEndTime>1:00pm</eventEndTime>
+			<locale></locale>
+			<title>Fireside Chat: Lauren Levitan Cooks</title>
+			<description>Join us for a fireside chat with Stanford alum Lauren Levitan Cooks, former CFO of Fanatics, President of Faire, and founder of Root, a CPG incubator focused on building brands with an unfair distribution advantage through influencers and celebrities. Lauren will share lessons from scaling high-growth businesses, her transition to entrepreneurship, and her perspective on the future of consumer ...</description>
+			<fullDescription>Join us for a fireside chat with Stanford alum Lauren Levitan Cooks, former CFO of Fanatics, President of Faire, and founder of Root, a CPG incubator focused on building brands with an unfair distribution advantage through influencers and celebrities. Lauren will share lessons from scaling high-growth businesses, her transition to entrepreneurship, and her perspective on the future of consumer brands and the creator economy.</fullDescription>
+			<eventPhoto>/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhoto>
+			<eventPhotoAltText></eventPhotoAltText>
+			<eventPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhotoFullUrl>
+			<eventFlyerFullUrl></eventFlyerFullUrl>
+			<iCalLink>https://cardinalengage.stanford.edu/vcal?source=rss_feed&amp;type=ical&amp;school=stanfordu&amp;uid=65abc0a1e0f50b12063a1f031d6c2ef1</iCalLink>
+			<eventLink>https://cardinalengage.stanford.edu/GSBRetail/rsvp?id=2266735</eventLink>
+			<eventExternalRegistrationLink></eventExternalRegistrationLink>
+			<eventType>Lecture/Speaker</eventType>
+			<eventTypeId>2644930</eventTypeId>
+			<timeZone>-8</timeZone>
+			<timeZoneId>Pacific Standard Time</timeZoneId>
+			<publishLcd>0</publishLcd>
+			<publishCalendar>0</publishCalendar>
+			<publishSchoolWebsite>0</publishSchoolWebsite>
+			<eventLocation>Private Location (sign in to display)</eventLocation>
+			<locationType>On-Campus</locationType>
+			<allDayEvent>0</allDayEvent>
+			<approvalStatus>1</approvalStatus>
+			<approvalStatus2>2</approvalStatus2>
+			<eventDelete>0</eventDelete>
+			<eventTopicIds></eventTopicIds>
+			<eventTopics></eventTopics>
+			<eventTopicsSeparated>
+			</eventTopicsSeparated>
+			<privacyLevel>0</privacyLevel>
+			<privacyDisplayedTo>0</privacyDisplayedTo>
+			<publishOnHome>1</publishOnHome>
+			<eventStartDateTime>2027-01-11T12:00:00.0000000-08:00</eventStartDateTime>
+			<eventEndDateTime>2027-01-11T13:00:00.0000000-08:00</eventEndDateTime>
+			<eventPromoteTo></eventPromoteTo>
+			<cohostingGroupIds></cohostingGroupIds>
+			<cohostingGroupNames></cohostingGroupNames>
+			<link>https://cardinalengage.stanford.edu/GSBRetail/rsvp?id=2266735</link>
+			<category>Lecture/Speaker</category>
+			<guid>https://cardinalengage.stanford.edu/GSBRetail/rsvp?id=2266735</guid>
+			<start>Mon, 11 Jan 2027 20:00:00 GMT</start>
+			<end>Mon, 11 Jan 2027 21:00:00 GMT</end>
+			<eventOriginalPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventOriginalPhotoFullUrl>
+			<eventOriginalFlyerFullUrl></eventOriginalFlyerFullUrl>
+			<externalRegistrationLink></externalRegistrationLink>
+			<foodProvided>0</foodProvided>
+		</item>
+<item>
+			<eventId>2266666</eventId>
+			<eventUid>14124b606a7cf9be53d1ff051e92cd22</eventUid>
+			<groupId>54963</groupId>
+			<group>SLS OUTLAW</group>
+			<coHostedGroupIds deprecated="deprecated"></coHostedGroupIds>
+			<groupType>SLS (Law School)</groupType>
+			<groupAcronym>OUTLAW</groupAcronym>
+			<eventDate>1/22/2027</eventDate>
+			<eventEndDate>1/22/2027</eventEndDate>
+			<eventTime>6:00pm</eventTime>
+			<eventEndTime>10:00pm</eventEndTime>
+			<locale></locale>
+			<title>Lavender Ball</title>
+			<description>Stanford OutLaw is turning 30, and we will be celebrating at our annual Lavender Ball gala on the evening of January 22nd, 2027. OutLaw will be recognizing the work of our predecessors with the Stanford Law School community over a dinner that is open to all. We hope to see you there!</description>
+			<fullDescription>Stanford OutLaw is turning 30, and we will be celebrating at our annual Lavender Ball gala on the evening of January 22nd, 2027. OutLaw will be recognizing the work of our predecessors with the Stanford Law School community over a dinner that is open to all. We hope to see you there!</fullDescription>
+			<eventPhoto>/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhoto>
+			<eventPhotoAltText></eventPhotoAltText>
+			<eventPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhotoFullUrl>
+			<eventFlyerFullUrl></eventFlyerFullUrl>
+			<iCalLink>https://cardinalengage.stanford.edu/vcal?source=rss_feed&amp;type=ical&amp;school=stanfordu&amp;uid=14124b606a7cf9be53d1ff051e92cd22</iCalLink>
+			<eventLink>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266666</eventLink>
+			<eventExternalRegistrationLink></eventExternalRegistrationLink>
+			<eventType>Banquet</eventType>
+			<eventTypeId>2644887</eventTypeId>
+			<timeZone>-8</timeZone>
+			<timeZoneId>Pacific Standard Time</timeZoneId>
+			<publishLcd>0</publishLcd>
+			<publishCalendar>0</publishCalendar>
+			<publishSchoolWebsite>0</publishSchoolWebsite>
+			<eventLocation>Private Location (sign in to display)</eventLocation>
+			<locationType>On-Campus</locationType>
+			<allDayEvent>0</allDayEvent>
+			<approvalStatus>1</approvalStatus>
+			<approvalStatus2>2</approvalStatus2>
+			<eventDelete>0</eventDelete>
+			<eventTopicIds></eventTopicIds>
+			<eventTopics></eventTopics>
+			<eventTopicsSeparated>
+			</eventTopicsSeparated>
+			<privacyLevel>0</privacyLevel>
+			<privacyDisplayedTo>0</privacyDisplayedTo>
+			<publishOnHome>0</publishOnHome>
+			<eventStartDateTime>2027-01-22T18:00:00.0000000-08:00</eventStartDateTime>
+			<eventEndDateTime>2027-01-22T22:00:00.0000000-08:00</eventEndDateTime>
+			<eventPromoteTo></eventPromoteTo>
+			<cohostingGroupIds></cohostingGroupIds>
+			<cohostingGroupNames></cohostingGroupNames>
+			<link>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266666</link>
+			<category>Banquet</category>
+			<guid>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266666</guid>
+			<start>Sat, 23 Jan 2027 02:00:00 GMT</start>
+			<end>Sat, 23 Jan 2027 06:00:00 GMT</end>
+			<eventOriginalPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventOriginalPhotoFullUrl>
+			<eventOriginalFlyerFullUrl></eventOriginalFlyerFullUrl>
+			<externalRegistrationLink></externalRegistrationLink>
+			<foodProvided>1</foodProvided>
+		</item>
+<item>
+			<eventId>2266667</eventId>
+			<eventUid>a7fba60a9bf2c1d733dd3ca4cee59ad5</eventUid>
+			<groupId>54963</groupId>
+			<group>SLS OUTLAW</group>
+			<coHostedGroupIds deprecated="deprecated"></coHostedGroupIds>
+			<groupType>SLS (Law School)</groupType>
+			<groupAcronym>OUTLAW</groupAcronym>
+			<eventDate>1/22/2027</eventDate>
+			<eventEndDate>1/22/2027</eventEndDate>
+			<eventTime>9:00pm</eventTime>
+			<eventEndTime>11:00pm</eventEndTime>
+			<locale></locale>
+			<title>Lavender Ball Afterparty</title>
+			<description>Join OutLaw for the afterparty following Lavender Ball! Whether or not you came to the main event, we would love to see you there for dancing, drinks, and good vibes.</description>
+			<fullDescription>Join OutLaw for the afterparty following Lavender Ball! Whether or not you came to the main event, we would love to see you there for dancing, drinks, and good vibes.</fullDescription>
+			<eventPhoto>/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhoto>
+			<eventPhotoAltText></eventPhotoAltText>
+			<eventPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhotoFullUrl>
+			<eventFlyerFullUrl></eventFlyerFullUrl>
+			<iCalLink>https://cardinalengage.stanford.edu/vcal?source=rss_feed&amp;type=ical&amp;school=stanfordu&amp;uid=a7fba60a9bf2c1d733dd3ca4cee59ad5</iCalLink>
+			<eventLink>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266667</eventLink>
+			<eventExternalRegistrationLink></eventExternalRegistrationLink>
+			<eventType>Social</eventType>
+			<eventTypeId>4693566</eventTypeId>
+			<timeZone>-8</timeZone>
+			<timeZoneId>Pacific Standard Time</timeZoneId>
+			<publishLcd>0</publishLcd>
+			<publishCalendar>0</publishCalendar>
+			<publishSchoolWebsite>0</publishSchoolWebsite>
+			<eventLocation>Private Location (sign in to display)</eventLocation>
+			<locationType>On-Campus</locationType>
+			<allDayEvent>0</allDayEvent>
+			<approvalStatus>1</approvalStatus>
+			<approvalStatus2>2</approvalStatus2>
+			<eventDelete>0</eventDelete>
+			<eventTopicIds></eventTopicIds>
+			<eventTopics></eventTopics>
+			<eventTopicsSeparated>
+			</eventTopicsSeparated>
+			<privacyLevel>0</privacyLevel>
+			<privacyDisplayedTo>0</privacyDisplayedTo>
+			<publishOnHome>0</publishOnHome>
+			<eventStartDateTime>2027-01-22T21:00:00.0000000-08:00</eventStartDateTime>
+			<eventEndDateTime>2027-01-22T23:00:00.0000000-08:00</eventEndDateTime>
+			<eventPromoteTo></eventPromoteTo>
+			<cohostingGroupIds></cohostingGroupIds>
+			<cohostingGroupNames></cohostingGroupNames>
+			<link>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266667</link>
+			<category>Social</category>
+			<guid>https://cardinalengage.stanford.edu/OUTLAW/rsvp?id=2266667</guid>
+			<start>Sat, 23 Jan 2027 05:00:00 GMT</start>
+			<end>Sat, 23 Jan 2027 07:00:00 GMT</end>
+			<eventOriginalPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventOriginalPhotoFullUrl>
+			<eventOriginalFlyerFullUrl></eventOriginalFlyerFullUrl>
+			<externalRegistrationLink></externalRegistrationLink>
+			<foodProvided>0</foodProvided>
+		</item>
+<item>
+			<eventId>2266740</eventId>
+			<eventUid>80d2fbbc7e3ddbafaadbfb1bb1eb260a</eventUid>
+			<groupId>54902</groupId>
+			<group>GSB Jewish Business Student Association</group>
+			<coHostedGroupIds deprecated="deprecated"></coHostedGroupIds>
+			<groupType>GSB (Business School)</groupType>
+			<groupAcronym>GSBJBSA</groupAcronym>
+			<eventDate>11/20/2026</eventDate>
+			<eventEndDate>11/20/2026</eventEndDate>
+			<eventTime>7:00pm</eventTime>
+			<eventEndTime>9:00pm</eventEndTime>
+			<locale></locale>
+			<title>Shabbat dinner</title>
+			<description>JBSA will host a shabbat dinner for MBA students who are interested in experiencing the Jewish tradition of shabbat, and learning about the cultural and religious significance behind it. We will have food good company!</description>
+			<fullDescription>JBSA will host a shabbat dinner for MBA students who are interested in experiencing the Jewish tradition of shabbat, and learning about the cultural and religious significance behind it. We will have food good company!</fullDescription>
+			<eventPhoto>/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhoto>
+			<eventPhotoAltText></eventPhotoAltText>
+			<eventPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/e3_image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventPhotoFullUrl>
+			<eventFlyerFullUrl></eventFlyerFullUrl>
+			<iCalLink>https://cardinalengage.stanford.edu/vcal?source=rss_feed&amp;type=ical&amp;school=stanfordu&amp;uid=80d2fbbc7e3ddbafaadbfb1bb1eb260a</iCalLink>
+			<eventLink>https://cardinalengage.stanford.edu/GSBJBSA/rsvp?id=2266740</eventLink>
+			<eventExternalRegistrationLink></eventExternalRegistrationLink>
+			<eventType>Social</eventType>
+			<eventTypeId>4693566</eventTypeId>
+			<timeZone>-8</timeZone>
+			<timeZoneId>Pacific Standard Time</timeZoneId>
+			<publishLcd>0</publishLcd>
+			<publishCalendar>0</publishCalendar>
+			<publishSchoolWebsite>0</publishSchoolWebsite>
+			<eventLocation>Private Location (sign in to display)</eventLocation>
+			<locationType>On-Campus</locationType>
+			<allDayEvent>0</allDayEvent>
+			<approvalStatus>1</approvalStatus>
+			<approvalStatus2>2</approvalStatus2>
+			<eventDelete>0</eventDelete>
+			<eventTopicIds></eventTopicIds>
+			<eventTopics></eventTopics>
+			<eventTopicsSeparated>
+			</eventTopicsSeparated>
+			<privacyLevel>13</privacyLevel>
+			<privacyDisplayedTo>0</privacyDisplayedTo>
+			<publishOnHome>1</publishOnHome>
+			<eventStartDateTime>2026-11-20T19:00:00.0000000-08:00</eventStartDateTime>
+			<eventEndDateTime>2026-11-20T21:00:00.0000000-08:00</eventEndDateTime>
+			<eventPromoteTo></eventPromoteTo>
+			<cohostingGroupIds></cohostingGroupIds>
+			<cohostingGroupNames></cohostingGroupNames>
+			<link>https://cardinalengage.stanford.edu/GSBJBSA/rsvp?id=2266740</link>
+			<category>Social</category>
+			<guid>https://cardinalengage.stanford.edu/GSBJBSA/rsvp?id=2266740</guid>
+			<start>Sat, 21 Nov 2026 03:00:00 GMT</start>
+			<end>Sat, 21 Nov 2026 05:00:00 GMT</end>
+			<eventOriginalPhotoFullUrl>https://cardinalengage.stanford.edu/upload/stanfordu/2024/image_upload_5147372_CE_20240917_FroshMoveIn_VPSANikolasLiepins77jpg_10919325.jpeg</eventOriginalPhotoFullUrl>
+			<eventOriginalFlyerFullUrl></eventOriginalFlyerFullUrl>
+			<externalRegistrationLink></externalRegistrationLink>
+			<foodProvided>0</foodProvided>
+		</item>
+	</channel>
+</rss>

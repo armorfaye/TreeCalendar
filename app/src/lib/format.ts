@@ -3,77 +3,63 @@ const LONG_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAY = 86_400_000;
-export const DEFAULT_DURATION = 3 * 3600_000;
 
 export function formatTime(ms: number) {
   const d = new Date(ms);
   const h = d.getHours();
   const m = d.getMinutes();
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-}
-
-export function dateBadge(ms: number) {
-  const d = new Date(ms);
-  return { month: MONTHS[d.getMonth()].toUpperCase(), day: String(d.getDate()) };
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
 }
 
 const startOfDay = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
 const daysFromToday = (ms: number, now: number) => Math.round((startOfDay(ms) - startOfDay(now)) / DAY);
 
-export function isPast(start: number, end: number | undefined, now = Date.now()) {
-  return (end ?? start + DEFAULT_DURATION) < now;
+type When = { startTime: number; endTime: number; allDay?: boolean };
+
+/** "Now", "Today 7 PM", "Tomorrow 12 PM", "Sat 8 PM", "Dec 4". */
+export function shortWhen({ startTime, endTime, allDay }: When, now = Date.now()) {
+  if (startTime <= now && endTime >= now) return allDay ? "All day today" : `Now · until ${formatTime(endTime)}`;
+  const days = daysFromToday(startTime, now);
+  const time = allDay ? "all day" : formatTime(startTime);
+  if (days === 0) return `Today ${time}`;
+  if (days === 1) return `Tomorrow ${time}`;
+  const s = new Date(startTime);
+  if (days > 1 && days < 7) return `${DAYS[s.getDay()]} ${time}`;
+  return `${MONTHS[s.getMonth()]} ${s.getDate()}${allDay ? "" : ` · ${time}`}`;
 }
 
-export function relativeDay(start: number, end: number | undefined, now = Date.now()) {
-  if (start <= now && (end ?? start + DEFAULT_DURATION) >= now) {
-    return end && daysFromToday(end, now) > 0 ? `Happening now · until ${DAYS[new Date(end).getDay()]}` : "Happening now";
-  }
-  const days = daysFromToday(start, now);
-  if (days === 0) return `Today, ${formatTime(start)}`;
-  if (days === 1) return `Tomorrow, ${formatTime(start)}`;
-  if (days > 1 && days < 7) return `${DAYS[new Date(start).getDay()]}, ${formatTime(start)}`;
-  const s = new Date(start);
-  return `${DAYS[s.getDay()]}, ${MONTHS[s.getMonth()]} ${s.getDate()}`;
-}
-
-export function longWhen(start: number, end?: number): [string, string] {
-  const s = new Date(start);
-  const main = `${LONG_DAYS[s.getDay()]}, ${LONG_MONTHS[s.getMonth()]} ${s.getDate()}`;
-  if (!end) return [main, `${formatTime(start)}, end time not listed`];
-  const e = new Date(end);
+export function longWhen({ startTime, endTime, allDay }: When): [string, string] {
+  const s = new Date(startTime);
+  const day = `${LONG_DAYS[s.getDay()]}, ${LONG_MONTHS[s.getMonth()]} ${s.getDate()}`;
+  if (allDay) return [day, "All day"];
+  const e = new Date(endTime);
   const sameDay = e.toDateString() === s.toDateString();
-  return [main, `${formatTime(start)} to ${sameDay ? "" : `${DAYS[e.getDay()]}, ${MONTHS[e.getMonth()]} ${e.getDate()} `}${formatTime(end)}`];
+  return [day, `${formatTime(startTime)} – ${sameDay ? "" : `${DAYS[e.getDay()]} `}${formatTime(endTime)}`];
 }
 
-export function formatRange(start: number, end?: number) {
-  const [day, time] = longWhen(start, end);
-  return `${day} · ${time}`;
+/** Section header for a list grouped by day: "Today", "Tomorrow", "Saturday, Nov 22". */
+export function dayHeader(ms: number, now = Date.now()) {
+  const days = daysFromToday(ms, now);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  const d = new Date(ms);
+  return `${LONG_DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
 
-export function formatDistance(km: number | null, isOnline: boolean) {
-  if (isOnline) return "Online";
-  if (km === null) return "Location after RSVP";
-  const miles = km * 0.621371;
-  return miles < 1 ? "Under 1 mi" : `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`;
+export function groupByDay<T extends { startTime: number }>(items: T[], now = Date.now()) {
+  const groups: { title: string; data: T[] }[] = [];
+  for (const item of items) {
+    const title = dayHeader(Math.max(item.startTime, now), now);
+    const last = groups.at(-1);
+    if (last?.title === title) last.data.push(item);
+    else groups.push({ title, data: [item] });
+  }
+  return groups;
 }
 
-export const KM_PER_MILE = 1.609344;
-
-export type FeedSection = "Today" | "This week" | "Later" | "Ongoing";
-
-export function feedSection(start: number, now = Date.now()): FeedSection {
-  const days = daysFromToday(start, now);
-  if (days < 0) return "Ongoing";
-  if (days === 0) return "Today";
-  if (days < 7) return "This week";
-  return "Later";
+export function friendsLine(names: string[]) {
+  if (names.length === 0) return "";
+  if (names.length === 1) return `${names[0]} is going`;
+  if (names.length === 2) return `${names[0]} and ${names[1]} are going`;
+  return `${names[0]}, ${names[1]} +${names.length - 2} going`;
 }
-
-export function groupBySection<T extends { startTime: number }>(events: T[], now = Date.now()) {
-  const order: FeedSection[] = ["Today", "This week", "Later", "Ongoing"];
-  return order
-    .map((title) => ({ title, data: events.filter((e) => feedSection(e.startTime, now) === title) }))
-    .filter((s) => s.data.length > 0);
-}
-
-export const SOURCE_LABEL: Record<string, string> = { devpost: "Devpost", luma: "Luma", eventbrite: "Eventbrite", meetup: "Meetup", jsonld: "the organizer's page", seed: "Scout picks" };

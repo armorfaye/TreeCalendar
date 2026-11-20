@@ -22,8 +22,7 @@ export function normalizeTitle(title: string): string {
     .join(" ");
 }
 
-const placeOf = (e: Pick<NormalizedEvent, "isOnline" | "city" | "venue">) =>
-  e.isOnline ? "online" : foldText(e.city || e.venue || "");
+const placeOf = (e: Pick<NormalizedEvent, "isOnline" | "venue">) => (e.isOnline ? "online" : foldText(e.venue || "stanford"));
 
 export function dedupeKey(e: NormalizedEvent): string {
   return [normalizeTitle(e.title), toZonedIso(e.startTime, DEDUPE_TIMEZONE).slice(0, 13), placeOf(e)].join("|");
@@ -113,30 +112,26 @@ export function pickEvent(doc: NormalizedEvent): NormalizedEvent {
 
 export function mergeEvents(primary: NormalizedEvent, other: NormalizedEvent): NormalizedEvent {
   const coords = primary.lat !== undefined && primary.lng !== undefined ? primary : other;
-  const audience = union(primary.audience, other.audience);
   return pickEvent({
     title: primary.title,
     description: richer(primary.description, other.description) ?? "",
     startTime: primary.startTime,
     endTime: primary.endTime ?? other.endTime,
+    allDay: primary.allDay ?? other.allDay,
     timezone: primary.timezone === "UTC" ? other.timezone : primary.timezone,
     venue: richer(primary.venue, other.venue),
     address: richer(primary.address, other.address),
     lat: coords.lat,
     lng: coords.lng,
-    city: primary.city && !(primary.isOnline && !other.isOnline) ? primary.city : other.city || primary.city,
     isOnline: primary.isOnline && other.isOnline,
     url: primary.url,
     imageUrl: primary.imageUrl ?? other.imageUrl,
-    organizerLogoUrl: primary.organizerLogoUrl ?? other.organizerLogoUrl,
     source: primary.source,
     sourceId: primary.sourceId,
     organizer: richer(primary.organizer, other.organizer),
-    hosts: union(primary.hosts, other.hosts),
+    category: primary.category !== "other" ? primary.category : other.category,
     tags: union(primary.tags, other.tags),
-    eventType: primary.eventType !== "other" ? primary.eventType : other.eventType,
-    audience: audience.length > 1 ? audience.filter((a) => a !== "general") : audience,
-    investorScore: Math.max(primary.investorScore, other.investorScore),
-    investorSignals: union(primary.investorSignals, other.investorSignals),
+    freeFood: primary.freeFood || other.freeFood,
+    forStudents: primary.forStudents || other.forStudents,
   });
 }

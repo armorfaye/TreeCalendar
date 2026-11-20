@@ -4,7 +4,7 @@ import { internalMutation, internalQuery, type ActionCtx } from "../_generated/s
 import type { Http } from "./adapter";
 import { ROBOTS_USER_AGENT, isAllowed } from "./robots";
 
-export const USER_AGENT = `${ROBOTS_USER_AGENT}/0.1 (+https://github.com/waddlethegreat1/cac)`;
+export const USER_AGENT = `${ROBOTS_USER_AGENT}/0.1 (+https://github.com/rtg131/TreeCalendar)`;
 export const DOMAIN_INTERVAL_MS = 1000;
 export const DOMAIN_SHARDS = 4;
 export const RESERVE_ATTEMPTS = 6;

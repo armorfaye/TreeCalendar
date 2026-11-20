@@ -11,6 +11,7 @@ export type ClientOptions = {
   apiKey: string;
   model?: string;
   jsonSchema?: Record<string, unknown>;
+  schemaName?: string;
   reasoningEffort?: "low" | "medium" | "high";
   maxCompletionTokens?: number;
   maxRetries429?: number;
@@ -21,11 +22,11 @@ export type ClientOptions = {
 };
 
 export function createClient(options: ClientOptions): CompleteFn {
-  const { baseUrl, apiKey, model = DEFAULT_MODEL, jsonSchema, reasoningEffort = "low", maxCompletionTokens = 4000, maxRetries429 = 4, maxRetryWaitMs = 60_000, timeoutMs = 90_000 } = options;
+  const { baseUrl, apiKey, model = DEFAULT_MODEL, jsonSchema, schemaName = "events", reasoningEffort = "low", maxCompletionTokens = 4000, maxRetries429 = 4, maxRetryWaitMs = 60_000, timeoutMs = 90_000 } = options;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const fetchImpl = options.fetchImpl ?? fetch;
   const responseFormat = jsonSchema
-    ? { type: "json_schema", json_schema: { name: "events", schema: jsonSchema, strict: false } }
+    ? { type: "json_schema", json_schema: { name: schemaName, schema: jsonSchema, strict: false } }
     : { type: "json_object" };
 
   return async (messages) => {

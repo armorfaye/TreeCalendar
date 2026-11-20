@@ -41,11 +41,11 @@ export const EVENTS_JSON_SCHEMA = {
   },
 } as const;
 
-export const SYSTEM_PROMPT = `You extract events from the text of a web page for an event-discovery app.
+export const SYSTEM_PROMPT = `You extract events from the text of a web page for an app that shows Stanford students what's happening on and around campus.
 Return JSON: {"events": [{"title", "startsAt", "endsAt", "timezone", "venue", "address", "online", "url", "description"}]}.
 
 Rules:
-- Include every concrete event the page lists with a date, past or upcoming (talks, meetups, hackathons, pitch nights, demo days, workshops, info sessions). Skip navigation, sponsors, items without any date, and generic program descriptions. If there are no dated events, return {"events": []}.
+- Include every concrete event the page lists with a date, past or upcoming (talks, club meetings, study breaks, performances, games, workshops, info sessions, socials, hackathons). Skip navigation, sponsors, items without any date, and generic program descriptions. If there are no dated events, return {"events": []}.
 - Use the page's own wording. Never invent facts that are not on the page.
 - title: the event's name as shown, without the organization's site name appended.
 - startsAt / endsAt: the event's LOCAL wall-clock time as YYYY-MM-DDTHH:MM with no UTC offset, e.g. 2026-11-20T18:00. Times marked [datetime=... America/Los_Angeles] and JSON-LD dates are already converted to local time; prefer them over prose. If the page gives a date but no time, return the date alone, e.g. 2026-11-20 (never invent 00:00). If the year is missing or the date is relative ("this Friday", "tomorrow"), resolve it against today's date, choosing the nearest sensible year.

@@ -1,3 +1,4 @@
+import { CAMPUS, ON_CAMPUS_KM, STANFORD_WORD } from "./stanford";
 import type { RawLocation } from "./rawEvent";
 
 export type City = { name: string; lat: number; lng: number };
@@ -67,4 +68,15 @@ export function geocodeQuery(loc: RawLocation): string {
   const head = loc.address ?? loc.name;
   const rest = [loc.city, loc.region, loc.country].filter((p): p is string => !!p && !foldText(head ?? "").includes(foldText(p)));
   return [head, ...rest].filter(Boolean).join(", ");
+}
+
+/**
+ * For city-wide sources: on campus by coordinates, geocoded to the city of Stanford (campus land;
+ * the shopping center and downtown Palo Alto geocode to Palo Alto), or naming Stanford in the
+ * venue, title or host ("@Stanford", a Stanford club). Street addresses are not checked.
+ */
+export function atStanford(loc: { lat?: number; lng?: number; city?: string }, ...names: (string | undefined)[]): boolean {
+  if (loc.lat !== undefined && loc.lng !== undefined && distanceKm(CAMPUS, { lat: loc.lat, lng: loc.lng }) <= ON_CAMPUS_KM) return true;
+  if (/^stanford$/i.test(loc.city?.trim() ?? "")) return true;
+  return names.some((t) => !!t && STANFORD_WORD.test(t));
 }

@@ -1,11 +1,11 @@
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
+import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
-import type { ColorValue } from "react-native";
+import { Platform, type ColorValue } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
 import { colors, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
-import { useDeviceId } from "@/lib/device";
 
 function tabIcon(name: IconName) {
   return function TabIcon({ color }: { color: ColorValue }) {
@@ -14,11 +14,10 @@ function tabIcon(name: IconName) {
 }
 
 export default function TabsLayout() {
-  const deviceId = useDeviceId();
-  const profile = useQuery(api.users.get, deviceId ? { deviceId } : "skip");
-  const investor = profile?.role === "investor";
-  const inbox = useQuery(api.connections.inbox, deviceId ? { deviceId } : "skip");
-  const incoming = inbox ? inbox.talent.incoming.length + inbox.companies.reduce((n, c) => n + c.incoming.length, 0) : 0;
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const friends = useQuery(api.friends.list, isAuthenticated ? {} : "skip");
+  if (!isLoading && !isAuthenticated) return <Redirect href="/sign-in" />;
+  const requests = friends?.incoming.length ?? 0;
 
   return (
     <Tabs
@@ -27,25 +26,23 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.subtle,
         tabBarLabelStyle: type.tab,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 0.5 },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.line,
+          borderTopWidth: 0.5,
+          // Browsers report no bottom safe area, so give icon + label room explicitly.
+          ...(Platform.OS === "web" ? { height: 72, paddingTop: 8, paddingBottom: 12 } : null),
+        },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="feed" options={{ title: "Feed", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("home") }} />
-      <Tabs.Screen name="map" options={{ title: "Map", tabBarButtonTestID: "tab-map", tabBarIcon: tabIcon("map-pin") }} />
+      <Tabs.Screen name="feed" options={{ title: "Events", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("calendar") }} />
       <Tabs.Screen name="saved" options={{ title: "Saved", tabBarButtonTestID: "tab-saved", tabBarIcon: tabIcon("bookmark") }} />
       <Tabs.Screen
-        name="investor/index"
-        options={{
-          title: "Investor",
-          href: investor ? "/investor" : null,
-          tabBarButtonTestID: "tab-investor",
-          tabBarActiveTintColor: colors.gold,
-          tabBarIcon: tabIcon("trending-up"),
-        }}
+        name="friends"
+        options={{ title: "Friends", tabBarButtonTestID: "tab-friends", tabBarIcon: tabIcon("users"), tabBarBadge: requests || undefined }}
       />
-      <Tabs.Screen name="inbox" options={{ title: "Inbox", tabBarButtonTestID: "tab-inbox", tabBarIcon: tabIcon("briefcase"), tabBarBadge: incoming || undefined }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarButtonTestID: "tab-profile", tabBarIcon: tabIcon("user") }} />
+      <Tabs.Screen name="profile" options={{ title: "Me", tabBarButtonTestID: "tab-profile", tabBarIcon: tabIcon("user") }} />
     </Tabs>
   );
 }

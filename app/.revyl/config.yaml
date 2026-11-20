@@ -63,9 +63,11 @@ pr_review:
         harness:
             kind: revyl
         always_verify:
-            - "The app launches to the Scout onboarding screen or the feed"
+            - "The app launches to the TreeCalendar sign-in screen with a Sign in with Stanford button"
     workflows:
-        enabled: true
+        # The Scout e2e suite was removed with the redesign. Stanford Login + Duo can't be scripted
+        # on a cloud phone, so new flows need a test-account plan before re-enabling this.
+        enabled: false
         workflow_ids:
             - "12886020-b777-4dcf-bcce-c19ae75154f1"
     strict_ci_check:

@@ -16,9 +16,14 @@ export const jsonldAdapter: Adapter = {
   },
 };
 
-export function parseEventPage(html: string, pageUrl: string): RawEvent[] {
+/**
+ * `noindex` on a single event page (Partiful, Luma) means the event is private, so we skip it.
+ * A search/listing page is often noindex only to keep the results page out of search engines;
+ * its adapter passes `listingPage` so the public events it lists still parse.
+ */
+export function parseEventPage(html: string, pageUrl: string, opts: { listingPage?: boolean } = {}): RawEvent[] {
   const metas = readMetas(html);
-  if (/noindex/i.test(metas.get("robots") ?? "")) return [];
+  if (!opts.listingPage && /noindex/i.test(metas.get("robots") ?? "")) return [];
 
   const nodes = readJsonLd(html).filter(isEventNode);
   if (nodes.length === 0) {
@@ -47,6 +52,9 @@ function readJsonLd(html: string): Node[] {
     if (!isObject(value)) return;
     nodes.push(value);
     if (value["@graph"] !== undefined) visit(value["@graph"]);
+    // Search/listing pages (Eventbrite) wrap events in an ItemList of ListItems.
+    if (value.itemListElement !== undefined) visit(value.itemListElement);
+    if (types(value).includes("ListItem") && value.item !== undefined) visit(value.item);
   };
   const blocks = html.matchAll(
     /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi,

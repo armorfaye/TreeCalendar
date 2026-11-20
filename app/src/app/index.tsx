@@ -1,27 +1,22 @@
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { Redirect } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { Brand } from "@/components/brand";
-import { colors } from "@/constants/theme";
+import { Brand, Centered } from "@/components/ui";
 import { api } from "@/convex/_generated/api";
-import { useDeviceId } from "@/lib/device";
 
+/** Signed out -> sign-in; signed in without interests -> onboarding; else the feed. */
 export default function Index() {
-  const deviceId = useDeviceId();
-  const profile = useQuery(api.users.get, deviceId ? { deviceId } : "skip");
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
 
-  if (!deviceId || profile === undefined) {
+  if (!isLoading && !isAuthenticated) return <Redirect href="/sign-in" />;
+  if (isLoading || me === undefined) {
     return (
-      <View style={styles.center}>
-        <Brand size={36} />
-        <ActivityIndicator color={colors.brand} />
-      </View>
+      <Centered>
+        <Brand size={32} />
+      </Centered>
     );
   }
-  return <Redirect href={profile ? "/feed" : "/welcome"} />;
+  if (me === null) return <Redirect href="/sign-in" />;
+  return <Redirect href={me.onboarded ? "/feed" : "/onboarding"} />;
 }
-
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 20, backgroundColor: colors.bg },
-});

@@ -1,36 +1,31 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
-import { DEFAULT_FEEDS, RETIRED_DEFAULT_FEED_URLS } from "../adapters";
-import type { NormalizedEvent } from "../normalize";
+import { DEFAULT_FEEDS } from "../adapters";
+import { searchTextOf, type NormalizedEvent } from "../normalize";
 import { FUZZY_WINDOW_MS, dedupeKey, findDuplicate, mergeEvents, sourceOf, sourcesOf, unionSources, type EventSource } from "../normalize/dedupe";
-import { isFixtureUrl } from "./fixtures";
-import { INTERESTS } from "./interests";
-import { scoutingFields } from "./scouting";
 import type { RawEvent } from "./rawEvent";
 
-export async function upsertRawListing(ctx: MutationCtx, raw: RawEvent, feedId?: Id<"feeds">) {
+export async function upsertRawListing(ctx: MutationCtx, raw: RawEvent, feedId?: Id<"feeds">, contentHash?: string) {
   const now = Date.now();
   const existing = await ctx.db
     .query("raw_listings")
     .withIndex("by_source_sourceId", (q) => q.eq("source", raw.source).eq("sourceId", raw.sourceId))
     .unique();
   if (existing) {
-    await ctx.db.replace(existing._id, { feedId, source: raw.source, sourceId: raw.sourceId, raw, fetchedAt: now });
+    await ctx.db.replace(existing._id, { feedId, source: raw.source, sourceId: raw.sourceId, raw, fetchedAt: now, contentHash });
     return existing._id;
   }
-  return ctx.db.insert("raw_listings", { feedId, source: raw.source, sourceId: raw.sourceId, raw, fetchedAt: now });
+  return ctx.db.insert("raw_listings", { feedId, source: raw.source, sourceId: raw.sourceId, raw, fetchedAt: now, contentHash });
 }
 
 export function eventDoc(event: NormalizedEvent, sources: EventSource[], rawListingId?: Id<"raw_listings">) {
-  const synthetic = isFixtureUrl(event.url) || sources.some((s) => isFixtureUrl(s.url) || isFixtureUrl(s.sourceId));
   return {
     ...event,
-    ...scoutingFields(event),
+    searchText: searchTextOf(event),
     rawListingId,
     lastSeenAt: Date.now(),
     dedupeKey: dedupeKey(event),
     sources,
-    ...(synthetic ? { synthetic } : {}),
   };
 }
 
@@ -60,25 +55,11 @@ export async function ensureDefaults(ctx: MutationCtx) {
   for (const feed of DEFAULT_FEEDS) {
     const existing = await ctx.db
       .query("feeds")
-      .withIndex("by_url", (q) => q.eq("url", feed.url))
-      .unique();
-    if (!existing) await ctx.db.insert("feeds", { ...feed, enabled: feed.enabled ?? true });
-  }
-  for (const url of RETIRED_DEFAULT_FEED_URLS) {
-    const retired = await ctx.db
-      .query("feeds")
-      .withIndex("by_url", (q) => q.eq("url", url))
-      .collect();
-    for (const row of retired.filter((r) => r.enabled)) await ctx.db.patch(row._id, { enabled: false });
-  }
-  for (const [order, interest] of INTERESTS.entries()) {
-    const existing = await ctx.db
-      .query("interests")
-      .withIndex("by_slug", (q) => q.eq("slug", interest.id))
-      .unique();
-    const doc = { slug: interest.id, label: interest.label, emoji: interest.emoji, order };
-    if (existing) await ctx.db.replace(existing._id, doc);
-    else await ctx.db.insert("interests", doc);
+      .withIndex("by_source", (q) => q.eq("source", feed.source))
+      .first();
+    if (!existing) await ctx.db.insert("feeds", { ...feed, enabled: feed.enabled ?? true, nextFetchAt: Date.now() });
+    // A changed default URL (e.g. a longer date window) updates the feed in place and refetches it.
+    else if (existing.url !== feed.url) await ctx.db.patch(existing._id, { url: feed.url, nextFetchAt: Date.now() });
   }
 }
 

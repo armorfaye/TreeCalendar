@@ -1,0 +1,306 @@
+{
+ "entries": [
+  {
+   "event": {
+    "api_id": "evt-JnIemNfXtLZVsJG",
+    "name": "African Bead Crafting",
+    "start_at": "2026-11-20T21:00:00.000Z",
+    "end_at": "2026-11-20T23:00:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "3kfxyrvj",
+    "location_type": "offline",
+    "visibility": "public",
+    "cover_url": "https://images.lumacdn.com/uploads/aa/574be692-5776-4175-b812-702b3c9bdd3a.png",
+    "coordinate": {
+     "longitude": -122.1723139,
+     "latitude": 37.4232231
+    },
+    "geo_address_info": {
+     "city": "Stanford",
+     "type": "google",
+     "region": "California",
+     "address": "Bechtel International Center",
+     "country": "United States",
+     "place_id": "ChIJb8McjdS6j4AReiXfDdiDCdk",
+     "localized": null,
+     "city_state": "Stanford, CA",
+     "description": "Come through Bechtel's main lobby, and through the courtyard, to access the Assembly Room.",
+     "sublocality": null,
+     "country_code": "US",
+     "full_address": "Bechtel International Center, 584 Capistrano Way, Stanford, CA 94305, USA",
+     "region_short": "CA",
+     "short_address": "584 Capistrano Way, Stanford",
+     "place_coordinate": {
+      "latitude": 37.4232231,
+      "longitude": -122.1723139
+     },
+     "apple_maps_place_id": "IB8B37DE2B63278E7",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-buH3Vpi0vlm22EJ",
+    "name": "Personal",
+    "is_personal": true
+   },
+   "hosts": [
+    {
+     "name": "Bechtel International Center"
+    }
+   ]
+  },
+  {
+   "event": {
+    "api_id": "evt-eMtFyc4Ro49baFE",
+    "name": "30\u00d730 Real Business AI Buildathon @Stanford",
+    "start_at": "2026-11-20T23:00:00.000Z",
+    "end_at": "2026-11-21T03:30:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "7yx7xeqx",
+    "location_type": "offline",
+    "visibility": "public",
+    "cover_url": "https://images.lumacdn.com/uploads/sm/a5652508-1374-4e64-aa35-404705030b44.png",
+    "coordinate": {
+     "longitude": -122.15710770000001,
+     "latitude": 37.4269787
+    },
+    "geo_address_info": {
+     "city": "Stanford",
+     "type": "google",
+     "region": "California",
+     "address": "EVGR, Building C",
+     "country": "United States",
+     "place_id": "ChIJi_5xBba7j4ARdHAXFI7y3Hs",
+     "localized": null,
+     "city_state": "Stanford, CA",
+     "description": "\ud83d\ude97 Free parking\uff1aThoburn Garage  740 Serra St, Stanford, CA 94305, United States",
+     "sublocality": null,
+     "country_code": "US",
+     "full_address": "EVGR, Building C, 726 Serra St, Stanford, CA 94305, USA",
+     "region_short": "CA",
+     "short_address": "Escondido Village, Building C, 726 Serra St, Stanford",
+     "place_coordinate": {
+      "latitude": 37.4269787,
+      "longitude": -122.15710770000001
+     },
+     "apple_maps_place_id": "ID9D346AB29D40FCA",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-2aFsnO0QCkjMiWi",
+    "name": "AdaL",
+    "is_personal": false
+   },
+   "hosts": [
+    {
+     "name": "Converge.AI"
+    },
+    {
+     "name": "2%TECH"
+    }
+   ]
+  },
+  {
+   "event": {
+    "api_id": "evt-On0AEyVAmhIQZFv",
+    "name": "No BFs Allowed Run Meet",
+    "start_at": "2026-11-20T15:30:00.000Z",
+    "end_at": "2026-11-20T16:30:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "cs35pw80",
+    "location_type": "offline",
+    "visibility": "public",
+    "cover_url": "https://images.lumacdn.com/uploads/zy/21aa1733-6da2-4b58-9490-e7e873201293.png",
+    "coordinate": {
+     "longitude": -122.4771641,
+     "latitude": 37.770614099999996
+    },
+    "geo_address_info": {
+     "city": "San Francisco",
+     "type": "google",
+     "region": "California",
+     "address": "Blue Heron Boathouse",
+     "country": "United States",
+     "place_id": "ChIJCbTrWWyHhYARFMEII44WKZc",
+     "localized": null,
+     "city_state": "San Francisco, CA",
+     "description": "",
+     "sublocality": "Golden Gate Park",
+     "country_code": "US",
+     "full_address": "Blue Heron Boathouse, 50 Blue Heron Lake Dr, San Francisco, CA 94118, USA",
+     "region_short": "CA",
+     "short_address": "50 Blue Heron Lake Dr, San Francisco",
+     "place_coordinate": {
+      "latitude": 37.770614099999996,
+      "longitude": -122.4771641
+     },
+     "apple_maps_place_id": "ID1B0D119DD6B003F",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-LBxU5afua2Mx58N",
+    "name": "Personal",
+    "is_personal": true
+   },
+   "hosts": [
+    {
+     "name": "Danica Janae"
+    }
+   ]
+  },
+  {
+   "event": {
+    "api_id": "evt-yUuzo7TRwpRAKjQ",
+    "name": "Friday AM Writing Club, by Writing the Wave",
+    "start_at": "2026-11-20T16:00:00.000Z",
+    "end_at": "2026-11-20T17:30:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "qopiy9ei",
+    "location_type": "offline",
+    "visibility": "public",
+    "cover_url": "https://images.lumacdn.com/uploads/mj/f759b88e-2974-4d63-a003-3fc4450633a2.png",
+    "coordinate": {
+     "longitude": -122.42135119999999,
+     "latitude": 37.793155
+    },
+    "geo_address_info": {
+     "city": "San Francisco",
+     "type": "google",
+     "region": "California",
+     "address": "The Crepe House",
+     "country": "United States",
+     "place_id": "ChIJEyD7VOqAhYARGRnxuHZGAkY",
+     "localized": null,
+     "city_state": "San Francisco, CA",
+     "description": "",
+     "sublocality": "Polk Gulch",
+     "country_code": "US",
+     "full_address": "The Crepe House, 1755 Polk St, San Francisco, CA 94109, USA",
+     "region_short": "CA",
+     "short_address": "1755 Polk St, San Francisco",
+     "place_coordinate": {
+      "latitude": 37.793155,
+      "longitude": -122.42135119999999
+     },
+     "apple_maps_place_id": "I3F38DEF526557F60",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-GFS1spRHoVmCbmV",
+    "name": "Personal",
+    "is_personal": true
+   },
+   "hosts": [
+    {
+     "name": "Caroline Ball"
+    }
+   ]
+  },
+  {
+   "event": {
+    "api_id": "evt-club0000000001",
+    "name": "Stanford AI Club: Demo Night",
+    "start_at": "2026-11-20T21:00:00.000Z",
+    "end_at": "2026-11-20T23:00:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "3kfxyrvj",
+    "location_type": "offline",
+    "visibility": "public",
+    "cover_url": "https://images.lumacdn.com/uploads/aa/574be692-5776-4175-b812-702b3c9bdd3a.png",
+    "coordinate": {
+     "longitude": -122.1723139,
+     "latitude": 37.4232231
+    },
+    "geo_address_info": {
+     "city": "Stanford",
+     "type": "google",
+     "region": "California",
+     "address": "Bechtel International Center",
+     "country": "United States",
+     "place_id": "ChIJb8McjdS6j4AReiXfDdiDCdk",
+     "localized": null,
+     "city_state": "Stanford, CA",
+     "description": "Come through Bechtel's main lobby, and through the courtyard, to access the Assembly Room.",
+     "sublocality": null,
+     "country_code": "US",
+     "full_address": "Bechtel International Center, 584 Capistrano Way, Stanford, CA 94305, USA",
+     "region_short": "CA",
+     "short_address": "584 Capistrano Way, Stanford",
+     "place_coordinate": {
+      "latitude": 37.4232231,
+      "longitude": -122.1723139
+     },
+     "apple_maps_place_id": "IB8B37DE2B63278E7",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-StanfordAIClub1",
+    "name": "Stanford AI Club",
+    "is_personal": false
+   },
+   "hosts": [
+    {
+     "name": "Bechtel International Center"
+    }
+   ]
+  },
+  {
+   "event": {
+    "api_id": "evt-private00000001",
+    "name": "30\u00d730 Real Business AI Buildathon @Stanford",
+    "start_at": "2026-11-20T23:00:00.000Z",
+    "end_at": "2026-11-21T03:30:00.000Z",
+    "timezone": "America/Los_Angeles",
+    "url": "7yx7xeqx",
+    "location_type": "offline",
+    "visibility": "private",
+    "cover_url": "https://images.lumacdn.com/uploads/sm/a5652508-1374-4e64-aa35-404705030b44.png",
+    "coordinate": {
+     "longitude": -122.15710770000001,
+     "latitude": 37.4269787
+    },
+    "geo_address_info": {
+     "city": "Stanford",
+     "type": "google",
+     "region": "California",
+     "address": "EVGR, Building C",
+     "country": "United States",
+     "place_id": "ChIJi_5xBba7j4ARdHAXFI7y3Hs",
+     "localized": null,
+     "city_state": "Stanford, CA",
+     "description": "\ud83d\ude97 Free parking\uff1aThoburn Garage  740 Serra St, Stanford, CA 94305, United States",
+     "sublocality": null,
+     "country_code": "US",
+     "full_address": "EVGR, Building C, 726 Serra St, Stanford, CA 94305, USA",
+     "region_short": "CA",
+     "short_address": "Escondido Village, Building C, 726 Serra St, Stanford",
+     "place_coordinate": {
+      "latitude": 37.4269787,
+      "longitude": -122.15710770000001
+     },
+     "apple_maps_place_id": "ID9D346AB29D40FCA",
+     "mode": "shown"
+    }
+   },
+   "calendar": {
+    "api_id": "cal-2aFsnO0QCkjMiWi",
+    "name": "AdaL",
+    "is_personal": false
+   },
+   "hosts": [
+    {
+     "name": "Converge.AI"
+    },
+    {
+     "name": "2%TECH"
+    }
+   ]
+  }
+ ],
+ "has_more": false,
+ "next_cursor": null
+}

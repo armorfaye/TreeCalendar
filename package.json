@@ -1,5 +1,5 @@
 {
-  "name": "cac",
+  "name": "treecalendar",
   "private": true,
   "packageManager": "pnpm@10.18.0",
   "scripts": {
@@ -10,9 +10,6 @@
     "typecheck": "tsc --noEmit -p convex && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p scripts && pnpm --filter app typecheck",
     "test": "vitest run",
     "lint": "pnpm --filter app lint",
-    "seed:feeds": "node scripts/seedFeeds.mjs",
-    "verify:company": "node scripts/verifyCompany.mjs",
-    "approve:claim": "node scripts/approveClaim.mjs",
     "llm:fetch-pages": "node --experimental-strip-types scripts/fetch-llm-pages.mts",
     "llm:record": "tsx scripts/record-llm.mts",
     "llm:accuracy": "tsx scripts/llm-accuracy.mts"
@@ -22,7 +19,6 @@
     "@convex-dev/auth": "^0.0.98",
     "convex": "^1.50.0",
     "ical.js": "^2.2.1",
-    "lucia": "3.2.2",
     "node-html-parser": "^9.0.7"
   },
   "devDependencies": {

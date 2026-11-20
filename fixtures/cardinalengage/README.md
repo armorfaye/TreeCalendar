@@ -1,0 +1,1 @@
+Public CardinalEngage RSS (`/rss_events`, allowed by robots.txt), fetched 2026-11-20. Trimmed to five items; attendance fields removed. The last item has a non-zero `privacyLevel` and must be skipped.

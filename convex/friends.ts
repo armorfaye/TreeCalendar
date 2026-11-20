@@ -1,132 +1,85 @@
-import { v } from "convex/values";
-import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type QueryCtx } from "./_generated/server";
-import { recordFor } from "./attendanceModel";
-import { ensureFriendCode, friendFail, friendshipBetween, friendshipsOf, MAX_REQUESTS_PER_DAY, normalizeFriendCode, otherUserId } from "./lib/friends";
-import { callerFor, requireCaller } from "./lib/identity";
+import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import { mutation, query } from "./_generated/server";
+import { MAX_REQUESTS_PER_DAY, displayName, friendshipBetween, friendshipsOf, otherUserId } from "./lib/friends";
+import { currentUser, hitRateLimit, requireUser } from "./lib/me";
+import { normalizeSunetId } from "./lib/stanford";
 
-const DAY = 86_400_000;
-const person = { userId: v.id("users"), name: v.union(v.string(), v.null()), affiliation: v.union(v.string(), v.null()) };
-const requestRow = v.object({ requestId: v.id("friendships"), ...person });
+const fail = (code: string, message: string): never => {
+  throw new ConvexError({ code, message });
+};
 
-const profileOf = (user: Doc<"users">) => ({ userId: user._id, name: user.name ?? null, affiliation: user.affiliation ?? null });
+const person = (u: Doc<"users">) => ({ userId: u._id, name: displayName(u), sunetId: u.sunetId, image: u.image ?? null });
 
-export const myCode = mutation({
-  args: { deviceId: v.string() },
-  returns: v.object({ friendCode: v.string() }),
-  handler: async (ctx, { deviceId }) => ({ friendCode: await ensureFriendCode(ctx, await requireCaller(ctx, deviceId)) }),
-});
-
+/** Friend someone by SUNet ID. If they already asked you, this accepts instead. */
 export const request = mutation({
-  args: { deviceId: v.string(), friendCode: v.string() },
-  returns: v.union(
-    v.object({ status: v.literal("pending"), requestId: v.id("friendships") }),
-    v.object({ status: v.literal("accepted"), friendUserId: v.id("users") }),
-  ),
-  handler: async (ctx, { deviceId, friendCode }) => {
-    const user = await requireCaller(ctx, deviceId);
-    const now = Date.now();
-    const rate = await ctx.db.query("friend_request_rates").withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
-    const requests = (rate?.requests ?? []).filter((time) => time > now - DAY);
-    if (requests.length >= MAX_REQUESTS_PER_DAY) friendFail("rate_limited", `You can send ${MAX_REQUESTS_PER_DAY} friend requests a day. Try again tomorrow.`);
-    const code = normalizeFriendCode(friendCode);
-    const target = code ? await ctx.db.query("users").withIndex("by_friend_code", (q) => q.eq("friendCode", code)).unique() : null;
-    if (!target) return friendFail("invalid_code", "No one has that friend code");
-    if (target._id === user._id) friendFail("self", "That's your own friend code");
+  args: { sunetId: v.string() },
+  returns: v.union(v.literal("pending"), v.literal("accepted")),
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    const sunetId = normalizeSunetId(args.sunetId);
+    if (!sunetId) return fail("invalid", "Enter a SUNet ID, like jdoe");
+    if (sunetId === user.sunetId) return fail("self", "That's you");
+    const target = await ctx.db
+      .query("users")
+      .withIndex("by_sunet", (q) => q.eq("sunetId", sunetId))
+      .unique();
+    if (!target) return fail("not_found", `${sunetId} isn't on TreeCalendar yet. Send them the app!`);
     const existing = await friendshipBetween(ctx, user._id, target._id);
-    if (existing?.status === "accepted") friendFail("already_friends", "You're already friends");
-    if (existing?.requesterId === user._id) friendFail("already_requested", "You already sent this person a request");
-    requests.push(now);
-    if (rate) await ctx.db.patch(rate._id, { requests });
-    else await ctx.db.insert("friend_request_rates", { userId: user._id, requests });
+    if (existing?.status === "accepted") return fail("already_friends", "You're already friends");
+    if (existing?.requesterId === user._id) return fail("already_requested", "Request already sent");
+    await hitRateLimit(ctx, user._id, "friend_request", MAX_REQUESTS_PER_DAY, undefined, "That's a lot of friend requests for one day. Try again tomorrow.");
     if (existing) {
-      await ctx.db.patch(existing._id, { status: "accepted", respondedAt: now });
-      return { status: "accepted" as const, friendUserId: target._id };
+      await ctx.db.patch(existing._id, { status: "accepted", respondedAt: Date.now() });
+      return "accepted";
     }
-    const requestId = await ctx.db.insert("friendships", { requesterId: user._id, addresseeId: target._id, status: "pending", createdAt: now });
-    return { status: "pending" as const, requestId };
+    await ctx.db.insert("friendships", { requesterId: user._id, addresseeId: target._id, status: "pending", createdAt: Date.now() });
+    return "pending";
   },
 });
 
 export const respond = mutation({
-  args: { deviceId: v.string(), requestId: v.id("friendships"), accept: v.boolean() },
+  args: { requestId: v.id("friendships"), accept: v.boolean() },
   returns: v.null(),
-  handler: async (ctx, { deviceId, requestId, accept }) => {
-    const user = await requireCaller(ctx, deviceId);
+  handler: async (ctx, { requestId, accept }) => {
+    const user = await requireUser(ctx);
     const row = await ctx.db.get(requestId);
-    if (!row) return friendFail("not_found", "Friend request not found");
-    if (row.addresseeId !== user._id) friendFail("forbidden", "Only the person who received this request can answer it");
-    if (row.status !== "pending") friendFail("not_pending", "This request was already answered");
+    if (!row || row.addresseeId !== user._id || row.status !== "pending") return fail("not_found", "Request not found");
     if (accept) await ctx.db.patch(requestId, { status: "accepted", respondedAt: Date.now() });
     else await ctx.db.delete(requestId);
     return null;
   },
 });
 
-export const cancel = mutation({
-  args: { deviceId: v.string(), requestId: v.id("friendships") },
-  returns: v.null(),
-  handler: async (ctx, { deviceId, requestId }) => {
-    const user = await requireCaller(ctx, deviceId);
-    const row = await ctx.db.get(requestId);
-    if (!row) return friendFail("not_found", "Friend request not found");
-    if (row.requesterId !== user._id) friendFail("forbidden", "Only the sender can cancel this request");
-    if (row.status !== "pending") friendFail("not_pending", "This request was already accepted");
-    await ctx.db.delete(requestId);
-    return null;
-  },
-});
-
+/** Unfriend, or cancel a request you sent. */
 export const remove = mutation({
-  args: { deviceId: v.string(), friendUserId: v.id("users") },
+  args: { userId: v.id("users") },
   returns: v.null(),
-  handler: async (ctx, { deviceId, friendUserId }) => {
-    const user = await requireCaller(ctx, deviceId);
-    const row = await friendshipBetween(ctx, user._id, friendUserId);
-    if (row?.status === "accepted") await ctx.db.delete(row._id);
+  handler: async (ctx, { userId }) => {
+    const user = await requireUser(ctx);
+    const row = await friendshipBetween(ctx, user._id, userId);
+    if (row && (row.status === "accepted" || row.requesterId === user._id)) await ctx.db.delete(row._id);
     return null;
   },
 });
-
-async function acceptedFriends(ctx: QueryCtx, userId: Id<"users">) {
-  const rows = (await friendshipsOf(ctx, userId)).filter((row) => row.status === "accepted");
-  const users = await Promise.all(rows.map((row) => ctx.db.get(otherUserId(row, userId))));
-  return users.filter((u) => u !== null);
-}
-
-const byName = (a: { name: string | null }, b: { name: string | null }) => (a.name ?? "").localeCompare(b.name ?? "");
 
 export const list = query({
-  args: { deviceId: v.string() },
-  returns: v.object({ friends: v.array(v.object(person)), incoming: v.array(requestRow), outgoing: v.array(requestRow) }),
-  handler: async (ctx, { deviceId }) => {
-    const user = await callerFor(ctx, deviceId);
-    const result = { friends: [] as ReturnType<typeof profileOf>[], incoming: [] as (ReturnType<typeof profileOf> & { requestId: Id<"friendships"> })[], outgoing: [] as (ReturnType<typeof profileOf> & { requestId: Id<"friendships"> })[] };
-    if (!user) return result;
-    for (const row of await friendshipsOf(ctx, user._id)) {
+  args: {},
+  handler: async (ctx) => {
+    const user = await currentUser(ctx);
+    if (!user) return null;
+    const rows = await friendshipsOf(ctx, user._id);
+    const friends = [];
+    const incoming = [];
+    const outgoing = [];
+    for (const row of rows) {
       const other = await ctx.db.get(otherUserId(row, user._id));
       if (!other) continue;
-      if (row.status === "accepted") result.friends.push(profileOf(other));
-      else (row.requesterId === user._id ? result.outgoing : result.incoming).push({ requestId: row._id, ...profileOf(other) });
+      if (row.status === "accepted") friends.push(person(other));
+      else if (row.addresseeId === user._id) incoming.push({ requestId: row._id, ...person(other) });
+      else outgoing.push(person(other));
     }
-    result.friends.sort(byName);
-    result.incoming.sort(byName);
-    result.outgoing.sort(byName);
-    return result;
-  },
-});
-
-export const goingTo = query({
-  args: { deviceId: v.string(), eventId: v.id("events") },
-  returns: v.array(v.object({ userId: v.id("users"), name: v.union(v.string(), v.null()) })),
-  handler: async (ctx, { deviceId, eventId }) => {
-    const user = await callerFor(ctx, deviceId);
-    if (!user) return [];
-    const friends = await acceptedFriends(ctx, user._id);
-    const records = await Promise.all(friends.map((friend) => recordFor(ctx, friend._id, eventId)));
-    return friends
-      .filter((_, i) => records[i]?.going === true || records[i]?.attended === true)
-      .map((friend) => ({ userId: friend._id, name: friend.name ?? null }))
-      .sort(byName);
+    friends.sort((a, b) => a.name.localeCompare(b.name));
+    return { friends, incoming, outgoing };
   },
 });

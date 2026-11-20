@@ -1,25 +1,28 @@
 import type { Adapter } from "../lib/adapter";
-import { devpostAdapter } from "./devpost";
-import { eventbriteAdapter } from "./eventbrite";
-import { fixtureAdapter } from "./fixture";
+import { RSS_URL, cardinalEngageAdapter } from "./cardinalengage";
+import { SEARCH_URL, eventbriteSearchAdapter } from "./eventbriteSearch";
+import { SCHEDULE_URL, goStanfordAdapter } from "./gostanford";
 import { icalAdapter } from "./ical";
 import { jsonldAdapter } from "./jsonld";
 import { llmExtractAdapter } from "./llm/adapter";
-import { lumaAdapter } from "./luma";
-import { mlhAdapter } from "./mlh";
+import { localistAdapter } from "./localist";
+import { DISCOVER_URL, lumaDiscoverAdapter } from "./lumaDiscover";
 
 export const ADAPTERS: Record<string, Adapter> = {
-  [devpostAdapter.source]: devpostAdapter,
-  [eventbriteAdapter.source]: eventbriteAdapter,
-  [jsonldAdapter.source]: jsonldAdapter,
-  [lumaAdapter.source]: lumaAdapter,
-  [mlhAdapter.source]: mlhAdapter,
+  [localistAdapter.source]: localistAdapter,
   [icalAdapter.source]: icalAdapter,
-  [fixtureAdapter.source]: fixtureAdapter,
+  [jsonldAdapter.source]: jsonldAdapter,
   [llmExtractAdapter.source]: llmExtractAdapter,
+  [cardinalEngageAdapter.source]: cardinalEngageAdapter,
+  [lumaDiscoverAdapter.source]: lumaDiscoverAdapter,
+  [goStanfordAdapter.source]: goStanfordAdapter,
+  [eventbriteSearchAdapter.source]: eventbriteSearchAdapter,
 };
 
+/** A feed whose `source` is a label (e.g. "luma-startx") picks its parser by tier. */
 export const TIER_ADAPTERS: Record<string, Adapter> = {
+  localist: localistAdapter,
+  ical: icalAdapter,
   "JSON-LD": jsonldAdapter,
   extraction: llmExtractAdapter,
 };
@@ -28,28 +31,43 @@ export function resolveAdapter(feed: { source: string; tier?: string }): Adapter
   return ADAPTERS[feed.source] ?? (feed.tier ? TIER_ADAPTERS[feed.tier] : undefined);
 }
 
-export const RETIRED_DEFAULT_FEED_URLS = [
-  "https://devpost.com/api/hackathons?status[]=upcoming&status[]=open&challenge_type[]=in-person",
-];
-
+/**
+ * Public Stanford sources only: no SUNet login, no attendee data, robots.txt checked on every fetch.
+ * Skipped on purpose: Stanford Live (robots.txt disallows all), Stanford Law events (/events/
+ * disallowed), Stanford Libraries (/calendar/ disallowed), the logged-in parts of CardinalEngage.
+ * Cantor, CS, and most departments list on events.stanford.edu, so Localist already covers them.
+ *
+ * More feeds get added at run time (see lib/discover.ts): Luma calendars of Stanford clubs, and
+ * Partiful / Luma / Eventbrite event pages linked from a Stanford listing.
+ */
 export const DEFAULT_FEEDS: { source: string; name: string; url: string; intervalMinutes: number; enabled?: boolean; tier?: string }[] = [
   {
-    source: "devpost",
-    name: "Devpost: in-person open/upcoming (all)",
-    url: "https://devpost.com/api/hackathons?challenge_type[]=in-person&status[]=upcoming&status[]=open",
-    intervalMinutes: 360,
-    tier: "feed",
+    source: "localist",
+    name: "Stanford Events (events.stanford.edu)",
+    url: "https://events.stanford.edu/api/2/events?days=45&pp=100",
+    intervalMinutes: 120,
+    tier: "localist",
   },
   {
-    source: "devpost",
-    name: "Devpost online hackathons",
-    url: "https://devpost.com/api/hackathons?status[]=upcoming&status[]=open&challenge_type[]=online",
-    intervalMinutes: 720,
-    tier: "feed",
+    source: "luma-startx",
+    name: "StartX (Luma)",
+    url: "https://api.lu.ma/ics/get?entity=calendar&id=cal-6Us0Fb1Cvz3T2YV",
+    intervalMinutes: 360,
+    tier: "ical",
   },
-  { source: "mlh", name: "MLH 2027 season", url: "https://www.mlh.com/seasons/2027/events", intervalMinutes: 720, enabled: false },
-  { source: "luma", name: "Luma San Francisco", url: "https://luma.com/sf", intervalMinutes: 180, enabled: false },
-  { source: "luma", name: "Luma: The AI Collective", url: "https://luma.com/genai-collective", intervalMinutes: 360, enabled: false },
-  { source: "luma", name: "Luma: Claude Community Events", url: "https://luma.com/claudecommunity", intervalMinutes: 360, enabled: false },
-  { source: "luma", name: "Luma: Latent Space", url: "https://luma.com/ls", intervalMinutes: 720, enabled: false },
+  {
+    source: "luma-bases",
+    name: "BASES (Luma)",
+    url: "https://api.lu.ma/ics/get?entity=calendar&id=cal-my6RoKBxUMrkaoV",
+    intervalMinutes: 360,
+    tier: "ical",
+  },
+  { source: "cardinalengage", name: "CardinalEngage student orgs (public RSS)", url: RSS_URL, intervalMinutes: 120 },
+  { source: "luma-discover", name: "Luma events on campus", url: DISCOVER_URL, intervalMinutes: 360 },
+  { source: "gostanford", name: "Stanford Athletics home games", url: SCHEDULE_URL, intervalMinutes: 720 },
+  { source: "eventbrite", name: "Eventbrite events at Stanford", url: SEARCH_URL, intervalMinutes: 720 },
+  // No feed or structured data on these; the model reads the listing page (only when it changes).
+  { source: "gsb-events", name: "Stanford GSB events", url: "https://www.gsb.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
+  { source: "hai-events", name: "Stanford HAI events", url: "https://hai.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
+  { source: "fsi-events", name: "Stanford FSI events", url: "https://fsi.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
 ];

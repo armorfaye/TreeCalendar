@@ -1,2 +1,4 @@
-- Fetch tier order: (1) feed (iCal/RSS/public JSON API), (2) JSON-LD in the page, (3) open-model extraction (gpt-oss-20b), (4) hosted browser. Use the first tier that works for a source.
-- Adapters only fetch and parse into RawEvent[]. Normalizing (geocode, dedupe, tag, embed) happens later in convex/normalize/.
+- Stanford sources only, and only public pages: no SUNet login, no attendee data, no private events. robots.txt is checked on every fetch and requests are spaced 1/second per domain (lib/http.ts).
+- Fetch tier order: (1) feed (Localist JSON API, iCal/RSS), (2) JSON-LD in the page, (3) open-model extraction (gpt-oss-20b on Groq). Use the first tier that works for a source.
+- Adapters only fetch and parse into RawEvent[]. Tagging (category, topics, free food, student audience) and dedupe happen later in convex/normalize/ and convex/lib/tagger.ts.
+- Signal an all-day listing with the `all-day` source tag (ALL_DAY_TAG) rather than changing lib/rawEvent.ts.

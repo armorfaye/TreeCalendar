@@ -1,26 +1,14 @@
-import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
-import type { MutationCtx, QueryCtx } from "../_generated/server";
+import type { QueryCtx } from "../_generated/server";
 
-export const MAX_FRIENDSHIPS = 1000;
+export const MAX_FRIENDSHIPS = 500;
 export const MAX_REQUESTS_PER_DAY = 30;
-const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const CODE_LENGTH = 8;
-
-export type FriendErrorCode = "invalid_code" | "self" | "already_friends" | "already_requested" | "rate_limited" | "forbidden" | "not_found" | "not_pending";
-
-export const friendFail = (code: FriendErrorCode, message: string): never => {
-  throw new ConvexError({ code, message });
-};
-
-export const normalizeFriendCode = (raw: string) => {
-  const code = raw.toUpperCase().replace(/[\s-]/g, "");
-  return /^[A-Z0-9]{6,8}$/.test(code) ? code : null;
-};
 
 export async function friendshipBetween(ctx: QueryCtx, a: Id<"users">, b: Id<"users">) {
-  return await ctx.db.query("friendships").withIndex("by_pair", (q) => q.eq("requesterId", a).eq("addresseeId", b)).unique()
-    ?? await ctx.db.query("friendships").withIndex("by_pair", (q) => q.eq("requesterId", b).eq("addresseeId", a)).unique();
+  return (
+    (await ctx.db.query("friendships").withIndex("by_pair", (q) => q.eq("requesterId", a).eq("addresseeId", b)).unique()) ??
+    (await ctx.db.query("friendships").withIndex("by_pair", (q) => q.eq("requesterId", b).eq("addresseeId", a)).unique())
+  );
 }
 
 export async function friendshipsOf(ctx: QueryCtx, userId: Id<"users">) {
@@ -31,21 +19,27 @@ export async function friendshipsOf(ctx: QueryCtx, userId: Id<"users">) {
   return [...outgoing, ...incoming];
 }
 
-export const otherUserId = (row: Doc<"friendships">, userId: Id<"users">) => row.requesterId === userId ? row.addresseeId : row.requesterId;
+export const otherUserId = (row: Doc<"friendships">, userId: Id<"users">) => (row.requesterId === userId ? row.addresseeId : row.requesterId);
 
-export async function deleteFriendshipsOf(ctx: MutationCtx, userId: Id<"users">) {
-  for (const row of await friendshipsOf(ctx, userId)) await ctx.db.delete(row._id);
-  const rate = await ctx.db.query("friend_request_rates").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
-  if (rate) await ctx.db.delete(rate._id);
+export async function friendIdsOf(ctx: QueryCtx, userId: Id<"users">): Promise<Id<"users">[]> {
+  return (await friendshipsOf(ctx, userId)).filter((f) => f.status === "accepted").map((f) => otherUserId(f, userId));
 }
 
-export async function ensureFriendCode(ctx: MutationCtx, user: Doc<"users">) {
-  if (user.friendCode) return user.friendCode;
-  for (let attempt = 0; attempt < 20; attempt++) {
-    const code = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join("");
-    if (await ctx.db.query("users").withIndex("by_friend_code", (q) => q.eq("friendCode", code)).first()) continue;
-    await ctx.db.patch(user._id, { friendCode: code });
-    return code;
+export const displayName = (user: Pick<Doc<"users">, "name" | "sunetId">) => user.name ?? user.sunetId;
+export const firstName = (user: Pick<Doc<"users">, "name" | "sunetId">) => user.name?.split(/\s+/)[0] ?? user.sunetId;
+
+/** eventId -> first names of friends marked going. */
+export async function friendsGoingMap(ctx: QueryCtx, userId: Id<"users">) {
+  const map = new Map<Id<"events">, string[]>();
+  for (const friendId of await friendIdsOf(ctx, userId)) {
+    const friend = await ctx.db.get(friendId);
+    if (!friend) continue;
+    const rows = await ctx.db
+      .query("going")
+      .withIndex("by_user_event", (q) => q.eq("userId", friendId))
+      .order("desc")
+      .take(200);
+    for (const row of rows) map.set(row.eventId, [...(map.get(row.eventId) ?? []), firstName(friend)]);
   }
-  throw new Error("Could not generate a unique friend code");
+  return map;
 }
