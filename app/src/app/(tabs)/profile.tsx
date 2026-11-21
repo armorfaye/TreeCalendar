@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { AccountForm } from "@/components/add-to-calendar";
 import { Button } from "@/components/button";
 import { InterestPicker } from "@/components/interest-picker";
 import { SectionHeader, Screen } from "@/components/ui";
@@ -15,6 +16,8 @@ export default function Profile() {
   const me = useQuery(api.users.me);
   const setInterests = useMutation(api.users.setInterests);
   const deleteAccount = useMutation(api.users.deleteAccount);
+  const setCalendarEmail = useMutation(api.users.setCalendarEmail);
+  const [editingCal, setEditingCal] = useState(false);
   const { signOut } = useAuthActions();
   const [draft, setDraft] = useState<string[] | null>(null);
   const interests = draft ?? me?.interests ?? [];
@@ -62,6 +65,26 @@ export default function Profile() {
         <SectionHeader title="Interests" />
         <InterestPicker selected={interests} onChange={change} />
 
+        {Platform.OS === "web" ? (
+          <>
+            <SectionHeader title="Calendar" />
+            <Text style={styles.note}>
+              Stanford accounts can’t use Google Calendar, so “Add to calendar” opens events in a personal Google account instead.
+            </Text>
+            {editingCal || !me.calendarEmail ? (
+              <AccountForm compact initial={me.calendarEmail ?? ""} onSaved={() => setEditingCal(false)} onCancel={me.calendarEmail ? () => setEditingCal(false) : undefined} />
+            ) : (
+              <View style={styles.calRow}>
+                <Text style={styles.calEmail} numberOfLines={1}>
+                  {me.calendarEmail}
+                </Text>
+                <Button label="Change" variant="ghost" onPress={() => setEditingCal(true)} />
+                <Button label="Remove" variant="ghost" onPress={() => setCalendarEmail({ email: null })} />
+              </View>
+            )}
+          </>
+        ) : null}
+
         <SectionHeader title="Account" />
         <Button testID="sign-out" label="Sign out" variant="outline" onPress={leave} />
         <Button testID="delete-account" label="Delete account" variant="ghost" onPress={confirmDelete} />
@@ -80,5 +103,8 @@ const styles = StyleSheet.create({
   initials: { ...type.bodyStrong, color: colors.brand },
   name: { ...type.detailTitle, color: colors.ink },
   email: { ...type.meta, color: colors.muted },
+  note: { ...type.meta, color: colors.muted },
+  calRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  calEmail: { ...type.bodyStrong, color: colors.ink, flex: 1 },
   fine: { ...type.tag, color: colors.subtle, marginTop: space.lg },
 });

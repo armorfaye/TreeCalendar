@@ -1,5 +1,6 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { checkCalendarEmail } from "./lib/calendarEmail";
 import { INTEREST_IDS, isInterest } from "./lib/categories";
 import { friendshipsOf } from "./lib/friends";
 import { currentUser, requireUser } from "./lib/me";
@@ -17,6 +18,7 @@ export const me = query({
       image: user.image ?? null,
       interests: user.interests,
       onboarded: user.onboardedAt !== undefined,
+      calendarEmail: user.calendarEmail ?? null,
     };
   },
 });
@@ -32,7 +34,24 @@ export const setInterests = mutation({
   },
 });
 
-/** Removes the student and everything tied to them: saves, going, friendships, sign-in sessions. */
+/** Saves (or clears, with null) the personal Google account events get added to. */
+export const setCalendarEmail = mutation({
+  args: { email: v.union(v.string(), v.null()) },
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx, { email }) => {
+    const user = await requireUser(ctx);
+    let clean: string | undefined;
+    if (email !== null && email.trim() !== "") {
+      const checked = checkCalendarEmail(email);
+      if (!checked.ok) throw new ConvexError({ code: checked.code, message: checked.message });
+      clean = checked.email;
+    }
+    await ctx.db.patch(user._id, { calendarEmail: clean });
+    return clean ?? null;
+  },
+});
+
+/** Removes the student and everything tied to them: saves, going, friendships, corrections, sign-in sessions. */
 export const deleteAccount = mutation({
   args: {},
   returns: v.null(),
@@ -42,6 +61,7 @@ export const deleteAccount = mutation({
       ctx.db.query("saves").withIndex("by_user", (q) => q.eq("userId", user._id)).collect(),
       ctx.db.query("going").withIndex("by_user_event", (q) => q.eq("userId", user._id)).collect(),
       ctx.db.query("rate_limits").withIndex("by_user_kind", (q) => q.eq("userId", user._id)).collect(),
+      ctx.db.query("corrections").withIndex("by_user", (q) => q.eq("userId", user._id)).collect(),
       friendshipsOf(ctx, user._id),
       ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user._id)).collect(),
     ]);

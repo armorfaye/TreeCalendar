@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Category } from "./categories";
+import { checkCalendarEmail } from "./calendarEmail";
 import { hostOf, themesOf } from "./calendars";
 
 const ev = (title: string, category: Category, tags: string[] = [], source = "localist") => ({ title, category, tags, source });
@@ -35,5 +36,19 @@ describe("themesOf", () => {
     expect(themesOf(ev("Lecture on AI policy", "talk", ["ai", "policy"]))).toEqual(["talks"]);
     expect(themesOf(ev("Open house", "other", ["science"]))).toEqual(["other"]);
     expect(themesOf(ev("Life hacks for finals", "workshop"))).toEqual(["workshops"]);
+  });
+});
+
+
+describe("checkCalendarEmail", () => {
+  test("accepts personal accounts, normalized", () => {
+    expect(checkCalendarEmail("  Tree.Fan@Gmail.com ")).toEqual({ ok: true, email: "tree.fan@gmail.com" });
+    expect(checkCalendarEmail("me@alumni.example.org")).toMatchObject({ ok: true });
+  });
+  test("refuses Stanford accounts and junk", () => {
+    expect(checkCalendarEmail("sunet@stanford.edu")).toMatchObject({ ok: false, code: "stanford_email" });
+    expect(checkCalendarEmail("sunet@cs.stanford.edu")).toMatchObject({ ok: false, code: "stanford_email" });
+    expect(checkCalendarEmail("not an email")).toMatchObject({ ok: false, code: "invalid_email" });
+    expect(checkCalendarEmail("me@notstanford.edu")).toMatchObject({ ok: true });
   });
 });

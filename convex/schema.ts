@@ -119,6 +119,11 @@ export default defineSchema({
     image: v.optional(v.string()),
     interests: v.array(v.string()),
     onboardedAt: v.optional(v.number()),
+    /**
+     * Personal Google account for "Add to calendar". Stanford student accounts have Google
+     * Calendar turned off. Only ever returned to the student themselves (users.me).
+     */
+    calendarEmail: v.optional(v.string()),
     emailVerificationTime: v.optional(v.number()),
   })
     .index("email", ["email"])
@@ -128,6 +133,8 @@ export default defineSchema({
     userId: v.id("users"),
     eventId: v.id("events"),
     savedAt: v.number(),
+    /** When the student last sent it to their own calendar (Add to calendar or Export). */
+    addedToCalendarAt: v.optional(v.number()),
   })
     .index("by_user", ["userId", "savedAt"])
     .index("by_user_event", ["userId", "eventId"])
@@ -164,7 +171,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_event", ["eventId", "createdAt"])
-    .index("by_status", ["status", "createdAt"]),
+    .index("by_status", ["status", "createdAt"])
+    .index("by_user", ["userId"]),
 
   rate_limits: defineTable({
     userId: v.id("users"),

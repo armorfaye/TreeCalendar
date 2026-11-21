@@ -34,6 +34,7 @@ import type * as http from "../http.js";
 import type * as ingest from "../ingest.js";
 import type * as lib_adapter from "../lib/adapter.js";
 import type * as lib_ask from "../lib/ask.js";
+import type * as lib_calendarEmail from "../lib/calendarEmail.js";
 import type * as lib_calendars from "../lib/calendars.js";
 import type * as lib_categories from "../lib/categories.js";
 import type * as lib_discover from "../lib/discover.js";
@@ -90,6 +91,7 @@ declare const fullApi: ApiFromModules<{
   ingest: typeof ingest;
   "lib/adapter": typeof lib_adapter;
   "lib/ask": typeof lib_ask;
+  "lib/calendarEmail": typeof lib_calendarEmail;
   "lib/calendars": typeof lib_calendars;
   "lib/categories": typeof lib_categories;
   "lib/discover": typeof lib_discover;

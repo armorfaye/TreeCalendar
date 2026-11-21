@@ -1,9 +1,9 @@
-import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { QuickSave } from "@/components/calendar/blocks";
 import { Icon } from "@/components/icon";
 import { CATEGORY_COLORS, colors, layout, radius, shadow, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
@@ -30,7 +30,6 @@ function Thumb({ event }: { event: EventCardData }) {
 }
 
 export function EventCard({ event }: { event: EventCardData }) {
-  const toggleSave = useMutation(api.saves.toggle);
   const place = event.isOnline ? "Online" : event.venue?.split(/[.:]\s/)[0];
   // The card and the bookmark are sibling buttons: a button inside a button is invalid HTML on web.
   return (
@@ -65,16 +64,9 @@ export function EventCard({ event }: { event: EventCardData }) {
           ) : null}
         </View>
       </Pressable>
-      <Pressable
-        testID={`save-${event._id}`}
-        accessibilityRole="button"
-        accessibilityLabel={event.saved ? "Unsave" : "Save"}
-        hitSlop={8}
-        onPress={() => toggleSave({ eventId: event._id })}
-        style={({ pressed }) => [styles.save, pressed && { opacity: 0.5 }]}
-      >
-        <Icon name={event.saved ? "bookmark-filled" : "bookmark"} size={20} color={event.saved ? colors.brand : colors.subtle} />
-      </Pressable>
+      <View style={styles.save}>
+        <QuickSave eventId={event._id} saved={event.saved} size={26} />
+      </View>
     </View>
   );
 }

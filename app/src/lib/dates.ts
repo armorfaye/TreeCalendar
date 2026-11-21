@@ -68,8 +68,8 @@ export function clock(ms: number, compact = false) {
 
 type Span = { startTime: number; endTime: number; allDay: boolean };
 
-/** All-day listings and anything running 12+ hours go in the all-day lane, not the hour grid. */
-export const isAllDayish = (e: Span) => e.allDay || e.endTime - e.startTime >= 12 * 3_600_000;
+/** All-day listings and anything running 8+ hours (exhibitions, open hours) go in the all-day lane, not the hour grid. */
+export const isAllDayish = (e: Span) => e.allDay || e.endTime - e.startTime >= 8 * 3_600_000;
 
 export const occursOn = (e: Span, day: Date) => {
   const from = day.getTime();

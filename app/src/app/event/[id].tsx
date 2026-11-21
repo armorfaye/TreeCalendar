@@ -5,6 +5,7 @@ import { openBrowserAsync } from "expo-web-browser";
 import { useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { AddToCalendar } from "@/components/add-to-calendar";
 import { Button } from "@/components/button";
 import { CorrectionForm } from "@/components/calendar/correction-form";
 import { Icon } from "@/components/icon";
@@ -14,7 +15,6 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { themesOf } from "@/convex/lib/calendars";
 import { CATEGORIES, INTERESTS } from "@/convex/lib/categories";
-import { addToCalendar } from "@/lib/calendar";
 import { friendsLine, longWhen } from "@/lib/format";
 
 const mapsUrl = (q: string, lat?: number, lng?: number) => {
@@ -27,7 +27,6 @@ export default function EventDetail() {
   const event = useQuery(api.events.get, { id: id as Id<"events"> });
   const toggleSave = useMutation(api.saves.toggle);
   const toggleGoing = useMutation(api.going.toggle);
-  const [added, setAdded] = useState(false);
   const [correcting, setCorrecting] = useState<"no" | "form" | "sent">("no");
 
   if (event === undefined) return <Centered />;
@@ -91,23 +90,18 @@ export default function EventDetail() {
           ) : null}
         </View>
 
-        <View style={styles.actions}>
-          <Button
-            testID="going"
-            style={{ flex: 1 }}
-            label={event.going ? "Going ✓" : "I'm going"}
-            variant={event.going ? "outline" : "primary"}
-            onPress={() => toggleGoing({ eventId: event._id })}
-          />
-          <Button
-            testID="add-to-calendar"
-            style={{ flex: 1 }}
-            label={added ? "Added" : "Add to calendar"}
-            variant="outline"
-            icon={<Icon name={added ? "check" : "calendar"} size={18} color={colors.brand} />}
-            onPress={async () => setAdded(await addToCalendar(event).catch(() => false))}
-          />
-        </View>
+        <AddToCalendar
+          event={event}
+          leading={
+            <Button
+              testID="going"
+              style={{ flex: 1 }}
+              label={event.going ? "Going ✓" : "I'm going"}
+              variant={event.going ? "outline" : "primary"}
+              onPress={() => toggleGoing({ eventId: event._id })}
+            />
+          }
+        />
 
         {event.description ? <Text style={styles.description}>{event.description}</Text> : null}
         {event.tags.length ? (
@@ -141,7 +135,6 @@ const styles = StyleSheet.create({
   fact: { flexDirection: "row", alignItems: "center", gap: space.md },
   factMain: { ...type.bodyStrong, color: colors.ink },
   factSub: { ...type.meta, color: colors.muted },
-  actions: { flexDirection: "row", gap: space.sm },
   description: { ...type.body, color: colors.ink },
   tags: { ...type.meta, color: colors.muted },
 });

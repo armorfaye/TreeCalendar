@@ -2,7 +2,6 @@ import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { Icon } from "@/components/icon";
 import { Empty } from "@/components/ui";
 import { colors, radius, space, type } from "@/constants/theme";
 import { THEMES } from "@/convex/lib/calendars";
@@ -10,7 +9,7 @@ import { tint } from "@/lib/calendar-prefs";
 import { MONTHS_SHORT, clock, isAllDayish, occursOn } from "@/lib/dates";
 import { dayHeader } from "@/lib/format";
 
-import { TagDots } from "./blocks";
+import { QuickSave, TagDots } from "./blocks";
 import type { CalEvent } from "./types";
 
 const THEME_LABEL = Object.fromEntries(THEMES.map((t) => [t.id, t.label]));
@@ -62,7 +61,8 @@ function Poster({ event, width, onPress }: { event: CalEvent; width: number; onP
   const d = new Date(event.startTime);
   const when = isAllDayish(event) ? "All day" : clock(event.startTime);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${event.title}, ${when}`} onPress={onPress} style={({ pressed, hovered }) => [{ width }, (pressed || hovered) && { opacity: 0.88 }]}>
+    <View style={{ width }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${event.title}, ${when}`} onPress={onPress} style={({ pressed, hovered }) => [(pressed || hovered) && { opacity: 0.88 }]}>
       <View style={[styles.frame, { borderTopColor: event.color }]}>
         {event.imageUrl ? (
           <Image source={{ uri: event.imageUrl }} style={styles.photo} contentFit="cover" transition={120} />
@@ -76,11 +76,6 @@ function Poster({ event, width, onPress }: { event: CalEvent; width: number; onP
             </Text>
           </View>
         )}
-        {event.saved ? (
-          <View style={styles.savedBadge}>
-            <Icon name="bookmark-filled" size={14} color={colors.brand} />
-          </View>
-        ) : null}
         {event.freeFood ? <Text style={styles.food}>Free food</Text> : null}
       </View>
       <View style={styles.caption}>
@@ -100,6 +95,8 @@ function Poster({ event, width, onPress }: { event: CalEvent; width: number; onP
         </Text>
       </View>
     </Pressable>
+      <QuickSave eventId={event._id} saved={event.saved} size={28} style={styles.posterSave} />
+    </View>
   );
 }
 
@@ -111,7 +108,7 @@ const styles = StyleSheet.create({
   flyer: { padding: space.md, justifyContent: "space-between" },
   flyerDate: { fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
   flyerTitle: { fontSize: 20, lineHeight: 23, fontWeight: "700", letterSpacing: -0.4 },
-  savedBadge: { position: "absolute", top: 8, right: 8, backgroundColor: colors.surface, borderRadius: 12, padding: 4 },
+  posterSave: { position: "absolute", top: 12, right: 8 },
   food: { position: "absolute", left: 8, bottom: 8, ...type.tag, fontWeight: "600", color: colors.gold, backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.tag, overflow: "hidden" },
   caption: { paddingTop: space.sm, gap: 2 },
   kind: { flexDirection: "row", alignItems: "center", gap: 5 },

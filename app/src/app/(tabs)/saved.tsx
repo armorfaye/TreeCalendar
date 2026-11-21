@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { ActivityIndicator, SectionList, StyleSheet, Text } from "react-native";
 
 import { EventCard } from "@/components/event-card";
+import { ExportSaved } from "@/components/export-saved";
 import { Empty, SectionHeader, Screen } from "@/components/ui";
 import { colors, layout, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
@@ -27,6 +28,7 @@ export default function Saved() {
           keyExtractor={(e) => e._id}
           renderItem={({ item }) => <EventCard event={item} />}
           renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
+          ListHeaderComponent={<ExportSaved />}
           stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<Empty title="No saved events" body="Tap the bookmark on any event to keep it here. Tapping “I'm going” saves it too." />}

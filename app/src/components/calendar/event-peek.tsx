@@ -1,17 +1,18 @@
-import { useMutation, useQuery } from "convex/react";
+import { useQuery } from "convex/react";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { AddToCalendar } from "@/components/add-to-calendar";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { colors, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import { HOSTS, THEMES } from "@/convex/lib/calendars";
 import { hostColor, themeColor, tint, type CalendarPrefs } from "@/lib/calendar-prefs";
-import { addToCalendar } from "@/lib/calendar";
 import { friendsLine, longWhen } from "@/lib/format";
+import { useToggleSave } from "@/lib/saves";
 
 import { CorrectionForm } from "./correction-form";
 import type { CalEvent } from "./types";
@@ -35,9 +36,8 @@ export function EventPeek({ event, prefs, compact, onClose }: Props) {
 
 function Body({ event, prefs, onClose }: { event: CalEvent; prefs: CalendarPrefs; onClose: () => void }) {
   const full = useQuery(api.events.get, { id: event._id });
-  const toggleSave = useMutation(api.saves.toggle);
+  const toggleSave = useToggleSave();
   const [mode, setMode] = useState<"view" | "correct" | "thanks">("view");
-  const [added, setAdded] = useState(false);
   const saved = full?.saved ?? event.saved;
   const [day, time] = longWhen(event);
   const place = event.isOnline ? "Online" : [event.venue, full?.address].filter(Boolean).join(", ");
@@ -77,23 +77,18 @@ function Body({ event, prefs, onClose }: { event: CalEvent; prefs: CalendarPrefs
               </Text>
             ) : null}
 
-            <View style={styles.actions}>
-              <Button
-                label={saved ? "Saved" : "Save"}
-                variant={saved ? "outline" : "primary"}
-                icon={<Icon name={saved ? "bookmark-filled" : "bookmark"} size={16} color={saved ? colors.brand : colors.white} />}
-                onPress={() => toggleSave({ eventId: event._id })}
-                style={{ flex: 1 }}
-              />
-              <Button
-                label={added ? "Added" : "Add to calendar"}
-                variant="outline"
-                disabled={!full}
-                icon={<Icon name={added ? "check" : "calendar"} size={16} color={colors.brand} />}
-                onPress={async () => full && setAdded(await addToCalendar(full).catch(() => false))}
-                style={{ flex: 1 }}
-              />
-            </View>
+            <AddToCalendar
+              event={full}
+              leading={
+                <Button
+                  label={saved ? "Saved" : "Save"}
+                  variant={saved ? "outline" : "primary"}
+                  icon={<Icon name="check" size={16} strokeWidth={saved ? 2.5 : 2} color={saved ? colors.brand : colors.white} />}
+                  onPress={() => toggleSave({ eventId: event._id })}
+                  style={{ flex: 1 }}
+                />
+              }
+            />
             <View style={styles.links}>
               <Pressable
                 accessibilityRole="link"
@@ -161,7 +156,6 @@ const styles = StyleSheet.create({
   factMain: { ...type.bodyStrong, color: colors.ink },
   factSub: { ...type.meta, color: colors.muted },
   description: { ...type.body, color: colors.muted },
-  actions: { flexDirection: "row", gap: space.sm },
   links: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.md },
   link: { ...type.label, color: colors.brand },
   linkMuted: { ...type.label, color: colors.muted, textDecorationLine: "underline" },
