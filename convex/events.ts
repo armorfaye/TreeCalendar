@@ -86,6 +86,7 @@ export const card = (e: Doc<"events">, extra: { saved: boolean; friendsGoing: st
   isOnline: e.isOnline,
   imageUrl: e.imageUrl,
   organizer: e.organizer,
+  source: e.source,
   category: e.category,
   tags: e.tags,
   freeFood: e.freeFood,
@@ -121,6 +122,36 @@ export const feed = query({
     return collapseRepeats(scored)
       .slice(0, MAX_RESULTS)
       .map(({ event, matched, friends: going }) => card(event, { saved: saved.has(event._id), friendsGoing: going, matched }));
+  },
+});
+
+/** Longest span the calendar asks for: a 6-week month grid plus slack. */
+export const MAX_RANGE_MS = 50 * DAY;
+export const MAX_RANGE_RESULTS = 1200;
+
+/**
+ * Every visible event overlapping [from, to), in start order, for the calendar grid.
+ * Unlike `feed`, repeats are kept (a daily exhibition belongs on each day) and nothing is ranked.
+ */
+export const range = query({
+  args: { from: v.number(), to: v.number() },
+  handler: async (ctx, { from, to }) => {
+    const user = await currentUser(ctx);
+    if (!user) return null;
+    if (!(to > from)) return [];
+    const window = { from, to: Math.min(to, from + MAX_RANGE_MS) };
+    const [rows, saved, friends] = await Promise.all([
+      ctx.db
+        .query("events")
+        .withIndex("by_start", (q) => q.gte("startTime", window.from - LOOKBACK_MS).lt("startTime", window.to))
+        .take(3000),
+      savedIds(ctx, user._id),
+      friendsGoingMap(ctx, user._id),
+    ]);
+    return rows
+      .filter((e) => e.hiddenAt === undefined && e.forStudents && overlaps(e, window))
+      .slice(0, MAX_RANGE_RESULTS)
+      .map((e) => card(e, { saved: saved.has(e._id), friendsGoing: friends.get(e._id) ?? [] }));
   },
 });
 

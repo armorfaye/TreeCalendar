@@ -25,7 +25,11 @@ export type IconName =
   | "search"
   | "x"
   | "sparkles"
-  | "tree";
+  | "tree"
+  | "sliders"
+  | "image"
+  | "grid"
+  | "columns";
 
 type Props = { name: IconName; size?: number; color?: ColorValue; strokeWidth?: number };
 
@@ -102,6 +106,16 @@ export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.5 }:
       )}
       {name === "x" && <Path {...p} d="M18 6 6 18M6 6l12 12" />}
       {name === "sparkles" && <Path {...p} d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z" />}
+      {name === "sliders" && <Path {...p} d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" />}
+      {name === "image" && (
+        <>
+          <Rect {...p} x={3} y={3} width={18} height={18} rx={2} />
+          <Circle {...p} cx={9} cy={9} r={2} />
+          <Path {...p} d="m21 15-5-5L5 21" />
+        </>
+      )}
+      {name === "grid" && <Path {...p} d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />}
+      {name === "columns" && <Path {...p} d="M3 4h18v16H3zM9 4v16M15 4v16" />}
       {name === "tree" && <Path {...p} d="M12 2 5 11h3l-4 6h6v5h4v-5h6l-4-6h3z" />}
     </Svg>
   );

@@ -36,7 +36,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="feed" options={{ title: "Events", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("calendar") }} />
+      <Tabs.Screen name="calendar" options={{ title: "Calendar", tabBarButtonTestID: "tab-calendar", tabBarIcon: tabIcon("calendar") }} />
+      <Tabs.Screen name="feed" options={{ title: "Ask", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("sparkles") }} />
       <Tabs.Screen name="saved" options={{ title: "Saved", tabBarButtonTestID: "tab-saved", tabBarIcon: tabIcon("bookmark") }} />
       <Tabs.Screen
         name="friends"

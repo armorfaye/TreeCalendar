@@ -6,11 +6,13 @@ import { useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Button } from "@/components/button";
+import { CorrectionForm } from "@/components/calendar/correction-form";
 import { Icon } from "@/components/icon";
 import { Centered, Empty, Screen } from "@/components/ui";
 import { CATEGORY_COLORS, colors, layout, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { themesOf } from "@/convex/lib/calendars";
 import { CATEGORIES, INTERESTS } from "@/convex/lib/categories";
 import { addToCalendar } from "@/lib/calendar";
 import { friendsLine, longWhen } from "@/lib/format";
@@ -26,6 +28,7 @@ export default function EventDetail() {
   const toggleSave = useMutation(api.saves.toggle);
   const toggleGoing = useMutation(api.going.toggle);
   const [added, setAdded] = useState(false);
+  const [correcting, setCorrecting] = useState<"no" | "form" | "sent">("no");
 
   if (event === undefined) return <Centered />;
   if (event === null)
@@ -111,6 +114,15 @@ export default function EventDetail() {
           <Text style={styles.tags}>{event.tags.map((t) => INTERESTS.find((i) => i.id === t)?.label ?? t).join(" · ")}</Text>
         ) : null}
         <Button testID="open-source" label="Open event page" variant="ghost" icon={<Icon name="external-link" size={18} />} onPress={() => openBrowserAsync(event.url)} />
+        {correcting === "form" ? (
+          <View style={styles.facts}>
+            <CorrectionForm eventId={event._id} themes={themesOf(event)} onCancel={() => setCorrecting("no")} onDone={() => setCorrecting("sent")} />
+          </View>
+        ) : correcting === "sent" ? (
+          <Text style={[styles.tags, { color: colors.green, textAlign: "center" }]}>Correction sent. We’ll check it against the source.</Text>
+        ) : (
+          <Button testID="suggest-correction" label="Suggest a correction" variant="ghost" onPress={() => setCorrecting("form")} />
+        )}
       </ScrollView>
     </Screen>
   );

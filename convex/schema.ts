@@ -31,6 +31,9 @@ export const eventFields = {
   forStudents: v.boolean(),
 };
 
+export const CORRECTION_KINDS = ["time", "place", "tags", "cancelled", "not_stanford", "other"] as const;
+export const correctionKind = v.union(...CORRECTION_KINDS.map((k) => v.literal(k)));
+
 export const normalizedEvent = v.object(eventFields);
 
 export const eventSource = v.object({ url: v.string(), source: v.string(), sourceId: v.string() });
@@ -149,6 +152,20 @@ export default defineSchema({
     .index("by_addressee", ["addresseeId", "requesterId"]),
 
   /** Sliding-window counters (friend requests, model calls) keyed by user + kind. */
+  /** A student's report that an event's details are wrong. Reviewed by hand in the Convex dashboard. */
+  corrections: defineTable({
+    eventId: v.id("events"),
+    userId: v.id("users"),
+    kinds: v.array(correctionKind),
+    /** Theme ids (lib/calendars.ts) the student thinks fit, when "kinds" includes "tags". */
+    themes: v.optional(v.array(v.string())),
+    note: v.optional(v.string()),
+    status: v.union(v.literal("open"), v.literal("applied"), v.literal("dismissed")),
+    createdAt: v.number(),
+  })
+    .index("by_event", ["eventId", "createdAt"])
+    .index("by_status", ["status", "createdAt"]),
+
   rate_limits: defineTable({
     userId: v.id("users"),
     kind: v.string(),
