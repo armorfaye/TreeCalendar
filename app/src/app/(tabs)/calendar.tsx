@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MonthView } from "@/components/calendar/month-view";
 import { PosterBoard } from "@/components/calendar/poster-board";
 import { EventPeek } from "@/components/calendar/event-peek";
+import { MyCalendarsSheet } from "@/components/calendar/my-calendars-sheet";
 import { Sidebar } from "@/components/calendar/sidebar";
 import { TimeGrid } from "@/components/calendar/time-grid";
 import type { CalEvent } from "@/components/calendar/types";
@@ -14,7 +15,7 @@ import { Brand } from "@/components/ui";
 import { colors, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import { hostOf, themesOf, type Host, type Theme } from "@/convex/lib/calendars";
-import { place, usePrefs } from "@/lib/calendar-prefs";
+import { place, placeMine, usePrefs } from "@/lib/calendar-prefs";
 import { addDays, rangeTitle, startOfDay, step, visibleDays, type ViewMode } from "@/lib/dates";
 
 const WIDE = 900;
@@ -34,6 +35,7 @@ export default function CalendarScreen() {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [railOpen, setRailOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
   const view = prefs.view;
 
   // Posters always show a full week; phones see three days in week view.
@@ -41,7 +43,13 @@ export default function CalendarScreen() {
   const from = days[0].getTime();
   const to = addDays(days[days.length - 1], 1).getTime();
   const raw = useQuery(api.events.range, { from, to });
-  const events = useMemo(() => (raw ? place(raw, prefs, search) : []), [raw, prefs, search]);
+  const myCalendars = useQuery(api.myCalendars.list);
+  const myRaw = useQuery(api.myCalendars.range, { from, to });
+  const events = useMemo<CalEvent[]>(() => {
+    const campus = raw ? place(raw, prefs, search) : [];
+    const mine = myRaw && myCalendars ? placeMine(myRaw, myCalendars, prefs, search) : [];
+    return mine.length ? [...mine, ...campus].sort((a, b) => a.startTime - b.startTime) : campus;
+  }, [raw, myRaw, myCalendars, prefs, search]);
 
   const counts = useMemo(() => {
     const hosts: Partial<Record<Host, number>> = {};
@@ -51,15 +59,17 @@ export default function CalendarScreen() {
       hosts[h] = (hosts[h] ?? 0) + 1;
       for (const t of themesOf(e)) themes[t] = (themes[t] ?? 0) + 1;
     }
-    return { hosts, themes };
-  }, [raw]);
+    const mine: Record<string, number> = {};
+    for (const e of myRaw ?? []) mine[e.calendarId] = (mine[e.calendarId] ?? 0) + 1;
+    return { hosts, themes, mine };
+  }, [raw, myRaw]);
 
   const go = (dir: 1 | -1) => setAnchor((a) => step(view === "posters" ? "week" : view, a, dir, compact && view !== "posters"));
   const openDay = (d: Date) => {
     setAnchor(startOfDay(d));
     update({ view: "day" });
   };
-  const hiddenCount = prefs.hiddenHosts.length + prefs.hiddenThemes.length + Number(prefs.freeFoodOnly) + Number(prefs.savedOnly);
+  const hiddenCount = prefs.hiddenHosts.length + prefs.hiddenThemes.length + prefs.hiddenMine.length + Number(prefs.freeFoodOnly) + Number(prefs.savedOnly);
 
   const sidebar = (
     <Sidebar
@@ -67,6 +77,11 @@ export default function CalendarScreen() {
       update={update}
       anchor={anchor}
       counts={counts}
+      myCalendars={myCalendars ?? []}
+      onManageMine={() => {
+        setRailOpen(false);
+        setManageOpen(true);
+      }}
       onPickDay={(d) => {
         setAnchor(startOfDay(d));
         setRailOpen(false);
@@ -153,6 +168,7 @@ export default function CalendarScreen() {
       ) : null}
 
       <EventPeek event={open} prefs={prefs} compact={compact} onClose={() => setOpen(null)} />
+      <MyCalendarsSheet visible={manageOpen} calendars={myCalendars ?? []} compact={compact} onClose={() => setManageOpen(false)} />
     </SafeAreaView>
   );
 }

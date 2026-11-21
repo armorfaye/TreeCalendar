@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { AddToCalendar } from "@/components/add-to-calendar";
 import { Button } from "@/components/button";
@@ -15,7 +15,7 @@ import { friendsLine, longWhen } from "@/lib/format";
 import { useToggleSave } from "@/lib/saves";
 
 import { CorrectionForm } from "./correction-form";
-import type { CalEvent } from "./types";
+import type { CalEvent, CampusEvent, MineEvent } from "./types";
 
 type Props = { event: CalEvent | null; prefs: CalendarPrefs; compact: boolean; onClose: () => void };
 
@@ -26,7 +26,7 @@ export function EventPeek({ event, prefs, compact, onClose }: Props) {
       <Pressable style={[styles.scrim, compact ? styles.scrimSheet : styles.scrimCenter]} onPress={onClose} accessibilityLabel="Close">
         {event ? (
           <Pressable style={[styles.card, compact ? styles.sheet : styles.popover]} onPress={() => {}}>
-            <Body key={event._id} event={event} prefs={prefs} onClose={onClose} />
+            {event.mine ? <MineBody key={event._id} event={event} onClose={onClose} /> : <Body key={event._id} event={event} prefs={prefs} onClose={onClose} />}
           </Pressable>
         ) : null}
       </Pressable>
@@ -34,7 +34,44 @@ export function EventPeek({ event, prefs, compact, onClose }: Props) {
   );
 }
 
-function Body({ event, prefs, onClose }: { event: CalEvent; prefs: CalendarPrefs; onClose: () => void }) {
+/** An event from the student's own calendar: just the facts, no campus actions. */
+function MineBody({ event, onClose }: { event: MineEvent; onClose: () => void }) {
+  const [day, time] = longWhen(event);
+  const place = event.isOnline ? "Online" : event.venue;
+  return (
+    <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: space.lg }}>
+      <Pressable accessibilityLabel="Close" onPress={onClose} hitSlop={8} style={styles.close}>
+        <Icon name="x" size={18} color={colors.ink} />
+      </Pressable>
+      <View style={styles.inner}>
+        <View style={styles.tags}>
+          <Tag label={event.mine.calendar} color={event.color} />
+        </View>
+        <Text style={styles.title}>{event.title}</Text>
+        <View style={styles.facts}>
+          <Fact icon="calendar" main={day} sub={time} />
+          {place ? <Fact icon="map-pin" main={place} /> : null}
+        </View>
+        {event.description ? (
+          <Text style={styles.description} numberOfLines={8}>
+            {event.description}
+          </Text>
+        ) : null}
+        {event.url ? (
+          <Button
+            label="Open link"
+            variant="outline"
+            icon={<Icon name="external-link" size={16} color={colors.brand} />}
+            onPress={() => Linking.openURL(event.url!).catch(() => {})}
+          />
+        ) : null}
+        <Text style={styles.private}>From your own calendar. Only you can see it.</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+function Body({ event, prefs, onClose }: { event: CampusEvent; prefs: CalendarPrefs; onClose: () => void }) {
   const full = useQuery(api.events.get, { id: event._id });
   const toggleSave = useToggleSave();
   const [mode, setMode] = useState<"view" | "correct" | "thanks">("view");
@@ -160,4 +197,5 @@ const styles = StyleSheet.create({
   link: { ...type.label, color: colors.brand },
   linkMuted: { ...type.label, color: colors.muted, textDecorationLine: "underline" },
   thanks: { ...type.meta, color: colors.green, flexShrink: 1, textAlign: "right" },
+  private: { ...type.tag, color: colors.subtle },
 });

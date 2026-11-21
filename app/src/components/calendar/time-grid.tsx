@@ -119,11 +119,11 @@ export function TimeGrid({ days, events, onOpen, onOpenDay }: Props) {
                   const top = ((item.startTime - day.getTime()) / 3_600_000) * HOUR_H;
                   const height = Math.max(20, ((item.endTime - item.startTime) / 3_600_000) * HOUR_H - 2);
                   const blockWidth = colWidth / shown;
-                  const withSave = height >= 40 && blockWidth >= 96;
+                  const withSave = !item.mine && height >= 40 && blockWidth >= 96;
                   return (
                     <View key={item._id} style={{ position: "absolute", top, left: `${(col / shown) * 100}%`, width: `${100 / shown}%`, paddingRight: 2 }}>
                       <TimeBlock event={item} height={height} showImage={blockWidth >= 120} withSave={withSave} onPress={() => onOpen(events.find((e) => e._id === item._id) ?? item)} />
-                      {withSave ? <QuickSave eventId={item._id} saved={item.saved} size={20} style={styles.blockSave} /> : null}
+                      {withSave && !item.mine ? <QuickSave eventId={item._id} saved={item.saved} size={20} style={styles.blockSave} /> : null}
                     </View>
                   );
                 })}

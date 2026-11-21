@@ -158,6 +158,45 @@ export default defineSchema({
     .index("by_pair", ["requesterId", "addresseeId"])
     .index("by_addressee", ["addresseeId", "requesterId"]),
 
+  /**
+   * A student's own calendar, subscribed by its ICS link (Outlook, Google, Canvas, iCloud...).
+   * Only ever visible to that student. `url` works like a password for the calendar, so it is
+   * never sent back to the app; the app only sees `host`.
+   */
+  my_calendars: defineTable({
+    userId: v.id("users"),
+    name: v.string(),
+    url: v.string(),
+    host: v.string(),
+    kind: v.union(v.literal("outlook"), v.literal("google"), v.literal("canvas"), v.literal("apple"), v.literal("other")),
+    createdAt: v.number(),
+    lastFetchedAt: v.optional(v.number()),
+    nextFetchAt: v.number(),
+    lastError: v.optional(v.string()),
+    eventCount: v.optional(v.number()),
+  })
+    .index("by_user", ["userId", "createdAt"])
+    .index("by_nextFetchAt", ["nextFetchAt"]),
+
+  /** Events read from a my_calendars feed. Replaced on every sync; never shown to anyone else. */
+  my_events: defineTable({
+    userId: v.id("users"),
+    calendarId: v.id("my_calendars"),
+    /** UID (plus recurrence instant for repeats) from the feed. */
+    uid: v.string(),
+    title: v.string(),
+    startTime: v.number(),
+    endTime: v.number(),
+    allDay: v.boolean(),
+    timezone: v.string(),
+    location: v.optional(v.string()),
+    isOnline: v.boolean(),
+    description: v.optional(v.string()),
+    url: v.optional(v.string()),
+  })
+    .index("by_calendar", ["calendarId", "uid"])
+    .index("by_user_start", ["userId", "startTime"]),
+
   /** Sliding-window counters (friend requests, model calls) keyed by user + kind. */
   /** A student's report that an event's details are wrong. Reviewed by hand in the Convex dashboard. */
   corrections: defineTable({

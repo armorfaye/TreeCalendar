@@ -82,7 +82,7 @@ function Poster({ event, width, onPress }: { event: CalEvent; width: number; onP
         <View style={styles.kind}>
           <View style={[styles.kindDot, { backgroundColor: event.color }]} />
           <Text style={[styles.kindText, { color: event.color }]} numberOfLines={1}>
-            {THEME_LABEL[event.theme]}
+            {event.mine ? event.mine.calendar : THEME_LABEL[event.theme]}
           </Text>
           <TagDots colors={event.extra} />
         </View>
@@ -95,7 +95,7 @@ function Poster({ event, width, onPress }: { event: CalEvent; width: number; onP
         </Text>
       </View>
     </Pressable>
-      <QuickSave eventId={event._id} saved={event.saved} size={28} style={styles.posterSave} />
+      {event.mine ? null : <QuickSave eventId={event._id} saved={event.saved} size={28} style={styles.posterSave} />}
     </View>
   );
 }

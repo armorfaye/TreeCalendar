@@ -14,6 +14,9 @@ export type CalendarPrefs = {
   view: ViewMode;
   freeFoodOnly: boolean;
   savedOnly: boolean;
+  /** The student's own calendars (my_calendars ids) that are switched off, and their colors. */
+  hiddenMine: string[];
+  mineColors: Partial<Record<string, Swatch>>;
 };
 
 const KEY = "treecalendar.calendar-prefs.v1";
@@ -27,6 +30,8 @@ export const DEFAULT_PREFS: CalendarPrefs = {
   view: "week",
   freeFoodOnly: false,
   savedOnly: false,
+  hiddenMine: [],
+  mineColors: {},
 };
 
 export function usePrefs() {
@@ -57,6 +62,11 @@ export const toggled = <T>(list: T[], id: T) => (list.includes(id) ? list.filter
 
 export const hostColor = (prefs: CalendarPrefs, id: Host) => SWATCH[prefs.hostColors[id] ?? HOSTS.find((h) => h.id === id)!.color];
 export const themeColor = (prefs: CalendarPrefs, id: Theme) => SWATCH[prefs.themeColors[id] ?? THEMES.find((t) => t.id === id)!.color];
+
+/** Default colors for the student's own calendars, in the order they were added. */
+const MINE_DEFAULTS: Swatch[] = ["bay", "plum", "sandstone", "sage", "lupine", "redwood", "fog"];
+export const mineColor = (prefs: CalendarPrefs, id: string, index: number) =>
+  SWATCH[prefs.mineColors[id] ?? MINE_DEFAULTS[Math.max(0, index) % MINE_DEFAULTS.length]];
 
 type Classifiable = Parameters<typeof themesOf>[0];
 
@@ -92,3 +102,32 @@ export const tint = (hex: string, alpha: number) =>
   `${hex}${Math.round(alpha * 255)
     .toString(16)
     .padStart(2, "0")}`;
+
+type MineInput = { calendarId: string; title: string; venue?: string };
+export type PlacedMine<E extends MineInput> = E & {
+  mine: { calendarId: E["calendarId"]; calendar: string };
+  color: string;
+  extra: string[];
+  organizer: string;
+  saved: false;
+  freeFood: false;
+};
+
+/**
+ * Events from the student's own calendars. Campus filters (free food, saved only, hosts, kinds)
+ * don't apply to them, the same way your own calendar stays visible in Google Calendar; each
+ * one has its own switch instead. Search still applies.
+ */
+export function placeMine<E extends MineInput>(events: E[], calendars: { _id: string; name: string }[], prefs: CalendarPrefs, search: string): PlacedMine<E>[] {
+  const q = search.trim().toLowerCase();
+  const index = new Map(calendars.map((c, i) => [c._id, i]));
+  const out: PlacedMine<E>[] = [];
+  for (const e of events) {
+    const i = index.get(e.calendarId);
+    if (i === undefined || prefs.hiddenMine.includes(e.calendarId)) continue;
+    const calendar = calendars[i].name;
+    if (q && !`${e.title} ${e.venue ?? ""} ${calendar}`.toLowerCase().includes(q)) continue;
+    out.push({ ...e, mine: { calendarId: e.calendarId, calendar }, color: mineColor(prefs, e.calendarId, i), extra: [], organizer: calendar, saved: false, freeFood: false });
+  }
+  return out;
+}

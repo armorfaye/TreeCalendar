@@ -29,7 +29,10 @@ export type IconName =
   | "sliders"
   | "image"
   | "grid"
-  | "columns";
+  | "columns"
+  | "plus"
+  | "refresh"
+  | "trash";
 
 type Props = { name: IconName; size?: number; color?: ColorValue; strokeWidth?: number };
 
@@ -69,6 +72,9 @@ export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.5 }:
       )}
       {name === "external-link" && <Path {...p} d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />}
       {name === "check" && <Polyline {...p} points="20 6 9 17 4 12" />}
+      {name === "plus" && <Path {...p} d="M12 5v14M5 12h14" />}
+      {name === "refresh" && <Path {...p} d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M21 4v5h-5M3 20v-5h5" />}
+      {name === "trash" && <Path {...p} d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />}
       {name === "chevron-left" && <Polyline {...p} points="15 18 9 12 15 6" />}
       {name === "chevron-right" && <Polyline {...p} points="9 18 15 12 9 6" />}
       {name === "chevron-down" && <Polyline {...p} points="6 9 12 15 18 9" />}

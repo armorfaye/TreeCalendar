@@ -13,6 +13,7 @@ A student project. Not affiliated with Stanford University.
 | **Ask** | A sentence becomes a filter (`convex/ask.ts`). The open model (gpt-oss-20b on Groq, ~1,000 tokens/s) returns structured JSON; a keyword parser is the fallback when no key is set or the model fails. The app shows the parsed filter so a wrong guess is easy to spot. |
 | **Save + calendar** | Bookmark events; "Add to calendar" opens the phone's own add-event sheet (Google Calendar link on web). |
 | **Friends going** | Add friends by SUNet ID. "I'm going" is visible to accepted friends only. |
+| **My calendars** | Students add their own calendars by subscribe link (Stanford Outlook "Publish calendar" ICS, Canvas calendar feed, Google "secret address", iCloud public link, any `.ics`/`webcal://`). Events show in the Calendar tab next to campus events, visible only to that student (`convex/myCalendars.ts`). Refreshed hourly; the link is never sent back to the app. |
 
 ## Sources
 
@@ -29,7 +30,7 @@ A student project. Not affiliated with Stanford University.
 
 Skipped on purpose: the logged-in parts of CardinalEngage, Stanford Live (robots.txt disallows all), Stanford Law events (`/events/` disallowed), Stanford Libraries' own calendar (disallowed; its events are on Localist anyway). Add sources in `convex/adapters/index.ts`.
 
-Every fetch checks robots.txt, waits at least 1 second per domain, and identifies as `TreeCalendarBot`. Only public listings are read and no attendee data is stored (guest counts and ticket data in Luma/CardinalEngage responses are ignored).
+Every fetch checks robots.txt, waits at least 1 second per domain, and identifies as `TreeCalendarBot`. The exception is a student's own subscribed calendar (My calendars): that's a link they gave us to their own calendar, read the way a calendar app would, so robots.txt isn't consulted; the per-domain throttle still applies, and redirects to IP addresses or internal hosts are refused. Only public listings are read and no attendee data is stored (guest counts and ticket data in Luma/CardinalEngage responses are ignored).
 
 ### Keeping cost down
 
@@ -43,11 +44,12 @@ Every fetch checks robots.txt, waits at least 1 second per domain, and identifie
 ```
 app/                    Expo app (expo-router): sign-in, onboarding, Events / Saved / Friends / Me tabs, event detail
 convex/
-  schema.ts             feeds, fetch_log, raw_listings, events, users, saves, going, friendships, rate_limits (+ auth tables)
+  schema.ts             feeds, fetch_log, raw_listings, events, users, saves, going, friendships, corrections, my_calendars, my_events, rate_limits (+ auth tables)
   auth.ts               Google provider limited to stanford.edu; redirect allowlist
   events.ts             feed (filters + ranking) and event detail
   ask.ts                plain-English ask -> filter (model, then rules)
   saves.ts going.ts friends.ts users.ts
+  myCalendars.ts        a student's own subscribed calendars (Outlook, Canvas, Google, ICS): add, sync, private range query
   ingest.ts             cron-driven feed runs -> normalize -> tag -> dedupe -> store
   adapters/             localist, ical, jsonld, llm (one Adapter per source; contract in lib/adapter.ts + lib/rawEvent.ts)
   lib/                  stanford (identity rules), categories, tagger, modelTagger, when (Pacific-time windows), http/robots

@@ -120,7 +120,7 @@ export function AgendaRow({ event, onPress }: { event: CalEvent; onPress: () => 
         </View>
         {event.imageUrl ? <Image source={{ uri: event.imageUrl }} style={styles.agendaThumb} contentFit="cover" /> : null}
       </Pressable>
-      <QuickSave eventId={event._id} saved={event.saved} size={26} />
+      {event.mine ? null : <QuickSave eventId={event._id} saved={event.saved} size={26} />}
     </View>
   );
 }

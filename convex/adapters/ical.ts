@@ -1,6 +1,7 @@
 import ICAL from "ical.js";
 import type { Adapter } from "../lib/adapter";
 import { BAY_AREA_CITIES, foldText } from "../lib/geo";
+import { ALL_DAY_TAG } from "../normalize";
 import type { RawEvent, RawLocation } from "../lib/rawEvent";
 import { toZonedIso, zonedToUtc } from "../lib/time";
 
@@ -39,12 +40,39 @@ export const icalAdapter: Adapter = {
     parseIcal(await http.text(feed.url, "text/calendar"), { source: feed.source, feedUrl: feed.url, now: new Date() }),
 };
 
-export function parseIcal(ics: string, opts: { source: string; feedUrl: string; now: Date }): RawEvent[] {
+export type IcalOptions = {
+  source: string;
+  feedUrl: string;
+  now: Date;
+  /** Days ahead to expand repeats into (default 60). */
+  horizonDays?: number;
+  /** Keep events that ended up to this many days ago (default 0: only upcoming). */
+  lookbackDays?: number;
+  /**
+   * Keep CLASS:PRIVATE / CONFIDENTIAL events. Off for public feeds; on for a student's own
+   * subscribed calendar, which only that student ever sees.
+   */
+  includePrivate?: boolean;
+  /** Tag date-only (all-day) events with ALL_DAY_TAG. */
+  markAllDay?: boolean;
+  /**
+   * Zone for all-day and floating times when the feed has no X-WR-TIMEZONE. When set, the feed's
+   * first VTIMEZONE is tried before it (Outlook feeds carry only that). Without it, UTC.
+   */
+  defaultTimezone?: string;
+};
+
+export function parseIcal(ics: string, opts: IcalOptions): RawEvent[] {
   if (!/^\s*BEGIN:VCALENDAR/i.test(ics)) throw new Error("Feed is not an iCalendar document");
   const calendar = new ICAL.Component(ICAL.parse(ics));
-  const calendarTz = resolveTimezone(stringValue(calendar.getFirstPropertyValue("x-wr-timezone"))) ?? "UTC";
-  const now = opts.now.getTime();
-  const horizon = now + HORIZON_DAYS * DAY_MS;
+  const declaredTz = resolveTimezone(stringValue(calendar.getFirstPropertyValue("x-wr-timezone")));
+  const calendarTz =
+    declaredTz ??
+    (opts.defaultTimezone
+      ? resolveTimezone(stringValue(calendar.getFirstSubcomponent("vtimezone")?.getFirstPropertyValue("tzid"))) ?? opts.defaultTimezone
+      : "UTC");
+  const now = opts.now.getTime() - (opts.lookbackDays ?? 0) * DAY_MS;
+  const horizon = opts.now.getTime() + (opts.horizonDays ?? HORIZON_DAYS) * DAY_MS;
 
   const exceptionsByUid = new Map<string, ICAL.Component[]>();
   const masters: ICAL.Component[] = [];
@@ -98,7 +126,7 @@ export function parseIcal(ics: string, opts: { source: string; feedUrl: string; 
   ): RawEvent | undefined {
     const component = item.component;
     const visibility = stringValue(component.getFirstPropertyValue("class"))?.toUpperCase();
-    if (visibility === "PRIVATE" || visibility === "CONFIDENTIAL") return undefined;
+    if (!opts.includePrivate && (visibility === "PRIVATE" || visibility === "CONFIDENTIAL")) return undefined;
     if (stringValue(component.getFirstPropertyValue("status"))?.toUpperCase() === "CANCELLED") return undefined;
     const title = clean(item.summary);
     if (!title || !startDate) return undefined;
@@ -127,6 +155,7 @@ export function parseIcal(ics: string, opts: { source: string; feedUrl: string; 
       endsAt: toZonedIso(Math.max(endsAt, startsAt), timezone),
       timezone,
       location: toLocation(rawLocation, locationIsUrl, component.getFirstPropertyValue("geo")),
+      ...(opts.markAllDay && startDate.isDate ? { sourceTags: [ALL_DAY_TAG] } : {}),
     };
   }
 }

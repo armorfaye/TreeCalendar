@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import { checkCalendarEmail } from "./lib/calendarEmail";
 import { INTEREST_IDS, isInterest } from "./lib/categories";
 import { friendshipsOf } from "./lib/friends";
+import { deleteCalendar } from "./myCalendars";
 import { currentUser, requireUser } from "./lib/me";
 
 export const me = query({
@@ -51,7 +52,7 @@ export const setCalendarEmail = mutation({
   },
 });
 
-/** Removes the student and everything tied to them: saves, going, friendships, corrections, sign-in sessions. */
+/** Removes the student and everything tied to them: saves, going, friendships, corrections, their own calendars, sign-in sessions. */
 export const deleteAccount = mutation({
   args: {},
   returns: v.null(),
@@ -66,6 +67,8 @@ export const deleteAccount = mutation({
       ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user._id)).collect(),
     ]);
     for (const rows of owned) for (const row of rows) await ctx.db.delete(row._id);
+    const calendars = await ctx.db.query("my_calendars").withIndex("by_user", (q) => q.eq("userId", user._id)).collect();
+    for (const cal of calendars) await deleteCalendar(ctx, cal._id);
     const sessions = await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", user._id)).collect();
     for (const session of sessions) {
       const tokens = await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", session._id)).collect();

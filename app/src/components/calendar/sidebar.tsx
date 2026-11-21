@@ -4,19 +4,23 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { colors, radius, space, type } from "@/constants/theme";
 import { HOSTS, PALETTE, THEME_GROUPS, THEMES, type Host, type Swatch, type Theme } from "@/convex/lib/calendars";
-import { hostColor, themeColor, toggled, type CalendarPrefs } from "@/lib/calendar-prefs";
+import { hostColor, mineColor, themeColor, toggled, type CalendarPrefs } from "@/lib/calendar-prefs";
 import { MONTHS_LONG, addMonths, monthDays, sameDay } from "@/lib/dates";
+
+import type { MyCalendar } from "./types";
 
 type Props = {
   prefs: CalendarPrefs;
   update: (patch: Partial<CalendarPrefs> | ((p: CalendarPrefs) => Partial<CalendarPrefs>)) => void;
   anchor: Date;
   onPickDay: (d: Date) => void;
-  counts: { hosts: Partial<Record<Host, number>>; themes: Partial<Record<Theme, number>> };
+  counts: { hosts: Partial<Record<Host, number>>; themes: Partial<Record<Theme, number>>; mine: Record<string, number> };
+  myCalendars: MyCalendar[];
+  onManageMine: () => void;
 };
 
 /** Google Calendar's left rail: a small month, then the calendars you can switch on and recolor. */
-export function Sidebar({ prefs, update, anchor, onPickDay, counts }: Props) {
+export function Sidebar({ prefs, update, anchor, onPickDay, counts, myCalendars, onManageMine }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
 
   const setHostColor = (id: Host, swatch: Swatch) => update((p) => ({ hostColors: { ...p.hostColors, [id]: swatch } }));
@@ -25,6 +29,43 @@ export function Sidebar({ prefs, update, anchor, onPickDay, counts }: Props) {
   return (
     <ScrollView style={styles.rail} contentContainerStyle={styles.railContent}>
       <MiniMonth anchor={anchor} onPick={onPickDay} />
+
+      <Section title="My calendars" action={{ label: myCalendars.length ? "Manage" : "Add", onPress: onManageMine }}>
+        {myCalendars.length === 0 ? (
+          <Pressable accessibilityRole="button" onPress={onManageMine} style={({ pressed }) => [styles.addMine, pressed && styles.pressed]}>
+            <Icon name="plus" size={16} color={colors.brand} strokeWidth={2} />
+            <Text style={styles.addMineText}>Add your Outlook, Canvas or Google calendar to see classes and meetings here</Text>
+          </Pressable>
+        ) : (
+          myCalendars.map((c, i) => (
+            <View key={c._id}>
+              <CalendarRow
+                label={c.name}
+                hint={c.host}
+                count={counts.mine[c._id]}
+                color={mineColor(prefs, c._id, i)}
+                on={!prefs.hiddenMine.includes(c._id)}
+                onToggle={() => update((p) => ({ hiddenMine: toggled(p.hiddenMine, c._id) }))}
+                editing={editing === `mine:${c._id}`}
+                onEdit={() => setEditing(editing === `mine:${c._id}` ? null : `mine:${c._id}`)}
+                onPickColor={(s) => {
+                  update((p) => ({ mineColors: { ...p.mineColors, [c._id]: s } }));
+                  setEditing(null);
+                }}
+              />
+              {c.lastError ? (
+                <Pressable accessibilityRole="button" onPress={onManageMine}>
+                  <Text style={styles.mineError} numberOfLines={2}>
+                    {c.lastError}
+                  </Text>
+                </Pressable>
+              ) : c.syncing ? (
+                <Text style={styles.mineStatus}>Importing…</Text>
+              ) : null}
+            </View>
+          ))
+        )}
+      </Section>
 
       <Section title="Show">
         <Toggle label="Free food only" on={prefs.freeFoodOnly} color={colors.gold} onPress={() => update((p) => ({ freeFoodOnly: !p.freeFoodOnly }))} />
@@ -273,6 +314,10 @@ const styles = StyleSheet.create({
   palette: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingLeft: 28, paddingVertical: space.sm },
   swatch: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   footnote: { ...type.tag, color: colors.subtle },
+  addMine: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingVertical: space.xs },
+  addMineText: { ...type.meta, color: colors.muted, flex: 1 },
+  mineStatus: { ...type.tag, color: colors.subtle, paddingLeft: 28, marginTop: -4 },
+  mineError: { ...type.tag, color: colors.danger, paddingLeft: 28, marginTop: -4 },
   mini: { gap: space.xs },
   miniHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   miniTitle: { ...type.label, color: colors.ink },
