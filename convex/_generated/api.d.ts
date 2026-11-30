@@ -11,6 +11,7 @@
 import type * as adapters_cardinalengage from "../adapters/cardinalengage.js";
 import type * as adapters_eventbriteSearch from "../adapters/eventbriteSearch.js";
 import type * as adapters_gostanford from "../adapters/gostanford.js";
+import type * as adapters_grove from "../adapters/grove.js";
 import type * as adapters_ical from "../adapters/ical.js";
 import type * as adapters_index from "../adapters/index.js";
 import type * as adapters_jsonld from "../adapters/jsonld.js";
@@ -26,6 +27,7 @@ import type * as adapters_lumaDiscover from "../adapters/lumaDiscover.js";
 import type * as ask from "../ask.js";
 import type * as auth from "../auth.js";
 import type * as corrections from "../corrections.js";
+import type * as coverage from "../coverage.js";
 import type * as crons from "../crons.js";
 import type * as events from "../events.js";
 import type * as friends from "../friends.js";
@@ -70,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   "adapters/cardinalengage": typeof adapters_cardinalengage;
   "adapters/eventbriteSearch": typeof adapters_eventbriteSearch;
   "adapters/gostanford": typeof adapters_gostanford;
+  "adapters/grove": typeof adapters_grove;
   "adapters/ical": typeof adapters_ical;
   "adapters/index": typeof adapters_index;
   "adapters/jsonld": typeof adapters_jsonld;
@@ -85,6 +88,7 @@ declare const fullApi: ApiFromModules<{
   ask: typeof ask;
   auth: typeof auth;
   corrections: typeof corrections;
+  coverage: typeof coverage;
   crons: typeof crons;
   events: typeof events;
   friends: typeof friends;

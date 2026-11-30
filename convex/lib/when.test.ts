@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { toZonedIso } from "./time";
-import { endOf, localMidnight, overlaps, windowFor, windowForDates } from "./when";
+import { NOW_AHEAD, endOf, fitsNow, localMidnight, overlaps, windowFor, windowForDates } from "./when";
 
 const PT = "America/Los_Angeles";
 const at = (iso: string) => Date.parse(iso);
@@ -8,6 +8,18 @@ const local = (ms: number) => toZonedIso(ms, PT);
 
 describe("windowFor (Pacific time)", () => {
   const friNoon = at("2026-11-20T12:00:00-08:00");
+
+  test("now is the next two hours, and skips all-day and very long listings", () => {
+    const now = Date.parse("2026-11-20T15:10:00-08:00");
+    expect(windowFor("now", now)).toEqual({ from: now, to: now + NOW_AHEAD });
+    const w = windowFor("now", now);
+    const hour = 3_600_000;
+    expect(overlaps({ startTime: now - hour, endTime: now + hour }, w) && fitsNow({ startTime: now - hour, endTime: now + hour })).toBe(true);
+    expect(overlaps({ startTime: now + 3 * hour }, w)).toBe(false);
+    expect(fitsNow({ startTime: now - hour, allDay: true })).toBe(false);
+    expect(fitsNow({ startTime: now - 2 * hour, endTime: now + 8 * hour })).toBe(false);
+    expect(fitsNow({ startTime: now + 30 * 60_000 })).toBe(true);
+  });
 
   test("today runs from now to local midnight", () => {
     const w = windowFor("today", friNoon);
@@ -75,7 +87,7 @@ describe("windowForDates (picked range, Pacific days)", () => {
   test("reversed dates are swapped and far dates are clamped to the fetch window", () => {
     const w = windowForDates("2026-11-28", "2026-11-25", friNoon);
     expect(local(w.from)).toBe("2026-11-25T00:00:00-08:00");
-    expect(local(windowForDates("2026-11-21", "2027-06-01", friNoon).to)).toBe("2027-01-05T00:00:00-08:00");
+    expect(local(windowForDates("2026-11-21", "2027-06-01", friNoon).to)).toBe("2027-03-01T00:00:00-08:00");
   });
 
   test("past ranges are empty and bad input throws", () => {

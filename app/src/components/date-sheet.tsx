@@ -8,6 +8,7 @@ import { colors, radius, shadow, space, type } from "@/constants/theme";
 import { MAX_DAYS_AHEAD, type When } from "@/convex/lib/when";
 
 export const WHEN_OPTIONS: { id: When; label: string }[] = [
+  { id: "now", label: "Now" },
   { id: "today", label: "Today" },
   { id: "tonight", label: "Tonight" },
   { id: "tomorrow", label: "Tomorrow" },

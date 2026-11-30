@@ -30,7 +30,7 @@ export function askSystemPrompt(now: Date): string {
   const today = new Intl.DateTimeFormat("en-US", { timeZone: TIMEZONE, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(now);
   return `You turn a Stanford student's request into a filter for a campus events app. It is ${today} (Pacific time).
 Return JSON {"when", "category", "freeFood", "tags", "search"}:
-- when: one of ${WHENS.join(", ")}. "tonight" = this evening; "weekend" = Fri evening through Sunday; "week" = next 7 days; "upcoming" when no time is implied.
+- when: one of ${WHENS.join(", ")}. "now" = happening now or in the next couple of hours ("right now", "rn", "soon"); "tonight" = this evening; "weekend" = Fri evening through Sunday; "week" = next 7 days; "upcoming" when no time is implied.
 - category: one of ${CATEGORIES.map((c) => `${c.id} (${c.label})`).join(", ")}, or null if the request doesn't name a kind of event.
 - freeFood: true only if they ask for food (free food, pizza, lunch, snacks, "hungry").
 - tags: topics from ${INTERESTS.map((i) => `${i.id} (${i.label})`).join(", ")} that the request asks about. Usually zero or one.
@@ -38,11 +38,12 @@ Return JSON {"when", "category", "freeFood", "tags", "search"}:
 }
 
 const TIME_RULES: [When, RegExp][] = [
+  ["now", /\b(right now|rn|happening now|going on now|soon|in the next (hour|couple hours?))\b/i],
   ["tonight", /\b(tonight|this evening|later today)\b/i],
   ["tomorrow", /\b(tomorrow|tmrw|tmr)\b/i],
   ["weekend", /\b(this )?(weekend|saturday|sunday|sat|sun)\b/i],
   ["week", /\b(this|next) week\b|\bweek\b/i],
-  ["today", /\b(today|now|right now|rn|this (morning|afternoon))\b/i],
+  ["today", /\b(today|now|this (morning|afternoon))\b/i],
 ];
 
 const CATEGORY_RULES: [Category, RegExp][] = [
@@ -59,7 +60,7 @@ const CATEGORY_RULES: [Category, RegExp][] = [
 const FOOD = /\b(free food|food|pizza|lunch|dinner|snacks?|boba|hungry|eat|refreshments|breakfast)\b/i;
 
 const FILLER = new Set(
-  "a an the and or of at in on for with to from near around by is are any some what whats what's where who events event things thing stuff happening going on there me i im i'm want looking find show get free campus stanford please today tonight tomorrow weekend this next week now rn evening morning afternoon later saturday sunday sat sun".split(" "),
+  "a an the and or of at in on for with to from near around by is are any some what whats what's where who events event things thing stuff happening going on there me i im i'm want looking find show get free campus stanford please today tonight tomorrow weekend this next week now right rn soon anything evening morning afternoon later saturday sunday sat sun".split(" "),
 );
 
 /** No-model fallback: keyword rules. Good enough for "free food tonight" or "jazz this weekend". */

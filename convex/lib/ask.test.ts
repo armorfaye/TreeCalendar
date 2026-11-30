@@ -4,6 +4,10 @@ import { ASK_JSON_SCHEMA, askSystemPrompt, parseAskOutput, rulesAsk } from "./as
 describe("rulesAsk (no-model fallback)", () => {
   test.each([
     ["free food tonight", { when: "tonight", freeFood: true }],
+    ["anything happening right now", { when: "now" }],
+    ["free food rn", { when: "now", freeFood: true }],
+    ["talks soon", { when: "now", category: "talk" }],
+    ["what's on today", { when: "today" }],
     ["any concerts this weekend?", { when: "weekend", category: "arts", tags: ["music"] }],
     ["AI talks tomorrow", { when: "tomorrow", category: "talk", tags: ["ai"] }],
     ["career stuff this week", { when: "week", category: "career" }],

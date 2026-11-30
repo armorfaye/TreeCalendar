@@ -7,6 +7,7 @@
     "app": "pnpm --filter app start",
     "seed": "convex run seed:run",
     "ingest": "convex run ingest:runDue '{\"force\":true}'",
+    "coverage": "convex run coverage:report",
     "typecheck": "tsc --noEmit -p convex && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p scripts && pnpm --filter app typecheck",
     "test": "vitest run",
     "lint": "pnpm --filter app lint",

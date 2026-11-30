@@ -1,7 +1,7 @@
 import { TIMEZONE } from "./stanford";
 import { zonedToUtc } from "./time";
 
-export const WHENS = ["today", "tonight", "tomorrow", "weekend", "week", "upcoming"] as const;
+export const WHENS = ["now", "today", "tonight", "tomorrow", "weekend", "week", "upcoming"] as const;
 export type When = (typeof WHENS)[number];
 export const isWhen = (value: unknown): value is When => WHENS.includes(value as When);
 
@@ -10,8 +10,12 @@ const DAY = 24 * HOUR;
 /** Assumed length of an event with no end time, so "happening now" still shows it. */
 export const DEFAULT_DURATION = 2 * HOUR;
 export const UPCOMING_DAYS = 21;
-/** How far ahead the date picker can go; matches the Localist fetch window (days=45). */
-export const MAX_DAYS_AHEAD = 45;
+/** "Now" = happening right now or starting within this long. */
+export const NOW_AHEAD = 2 * HOUR;
+/** Listings this long (exhibits, all-day holds) are left out of "Now" so real events show. */
+export const NOW_MAX_LENGTH = 6 * HOUR;
+/** How far ahead the date picker can go; matches the Localist fetch window (days=100), which reaches into next quarter. */
+export const MAX_DAYS_AHEAD = 100;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -44,6 +48,8 @@ const localTime = (ms: number, offsetDays: number, hour: number, timeZone = TIME
 /** [from, to) in UTC ms. Events overlapping this window match. */
 export function windowFor(when: When, now: number, timeZone = TIMEZONE): { from: number; to: number } {
   switch (when) {
+    case "now":
+      return { from: now, to: now + NOW_AHEAD };
     case "today":
       return { from: now, to: localMidnight(now, 1, timeZone) };
     case "tonight":
@@ -83,6 +89,9 @@ export const endOf = (e: { startTime: number; endTime?: number; allDay?: boolean
 
 export const overlaps = (e: { startTime: number; endTime?: number; allDay?: boolean }, w: { from: number; to: number }) =>
   e.startTime < w.to && endOf(e) > w.from;
+
+/** False for all-day and very long listings, which would crowd out "Now". */
+export const fitsNow = (e: { startTime: number; endTime?: number; allDay?: boolean }) => !e.allDay && endOf(e) - e.startTime < NOW_MAX_LENGTH;
 
 /** How far back to scan by start time so multi-day events that began earlier still show. */
 export const LOOKBACK_MS = 3 * DAY;

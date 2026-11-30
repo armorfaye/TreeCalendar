@@ -2,6 +2,7 @@ import type { Adapter } from "../lib/adapter";
 import { RSS_URL, cardinalEngageAdapter } from "./cardinalengage";
 import { SEARCH_URL, eventbriteSearchAdapter } from "./eventbriteSearch";
 import { SCHEDULE_URL, goStanfordAdapter } from "./gostanford";
+import { LISTING_URL as GROVE_URL, groveAdapter } from "./grove";
 import { icalAdapter } from "./ical";
 import { jsonldAdapter } from "./jsonld";
 import { llmExtractAdapter } from "./llm/adapter";
@@ -17,6 +18,7 @@ export const ADAPTERS: Record<string, Adapter> = {
   [lumaDiscoverAdapter.source]: lumaDiscoverAdapter,
   [goStanfordAdapter.source]: goStanfordAdapter,
   [eventbriteSearchAdapter.source]: eventbriteSearchAdapter,
+  [groveAdapter.source]: groveAdapter,
 };
 
 /** A feed whose `source` is a label (e.g. "luma-startx") picks its parser by tier. */
@@ -44,7 +46,7 @@ export const DEFAULT_FEEDS: { source: string; name: string; url: string; interva
   {
     source: "localist",
     name: "Stanford Events (events.stanford.edu)",
-    url: "https://events.stanford.edu/api/2/events?days=45&pp=100",
+    url: "https://events.stanford.edu/api/2/events?days=100&pp=100",
     intervalMinutes: 120,
     tier: "localist",
   },
@@ -63,6 +65,7 @@ export const DEFAULT_FEEDS: { source: string; name: string; url: string; interva
     tier: "ical",
   },
   { source: "cardinalengage", name: "CardinalEngage student orgs (public RSS)", url: RSS_URL, intervalMinutes: 120 },
+  { source: "grove", name: "Grove student-group calendar", url: GROVE_URL, intervalMinutes: 180 },
   { source: "luma-discover", name: "Luma events on campus", url: DISCOVER_URL, intervalMinutes: 360 },
   { source: "gostanford", name: "Stanford Athletics home games", url: SCHEDULE_URL, intervalMinutes: 720 },
   { source: "eventbrite", name: "Eventbrite events at Stanford", url: SEARCH_URL, intervalMinutes: 720 },

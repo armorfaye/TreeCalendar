@@ -3,7 +3,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { friendIdsOf, friendsGoingMap, firstName } from "./lib/friends";
 import { currentUser } from "./lib/me";
-import { LOOKBACK_MS, WHENS, endOf, localMidnight, overlaps, windowFor, windowForDates, type When } from "./lib/when";
+import { LOOKBACK_MS, WHENS, endOf, fitsNow, localMidnight, overlaps, windowFor, windowForDates, type When } from "./lib/when";
 import { category } from "./schema";
 
 const DAY = 86_400_000;
@@ -70,6 +70,7 @@ async function candidates(ctx: QueryCtx, filter: FeedFilter, window: { from: num
       e.hiddenAt === undefined &&
       e.forStudents &&
       overlaps(e, window) &&
+      (filter.dates || filter.when !== "now" || fitsNow(e)) &&
       (!filter.category || e.category === filter.category) &&
       (!filter.freeFood || e.freeFood) &&
       (!filter.tags?.length || e.tags.some((t) => filter.tags!.includes(t))),

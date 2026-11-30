@@ -19,7 +19,8 @@ A student project. Not affiliated with Stanford University.
 
 | Source | Format | Notes |
 | - | - | - |
-| events.stanford.edu | Localist JSON API (`/api/2/events`, 45 days ahead) | Campus-wide; most departments, Cantor, CS, Libraries. robots.txt allows `/api/` with `Crawl-Delay: 1`. |
+| events.stanford.edu | Localist JSON API (`/api/2/events`, 100 days ahead) | Campus-wide; most departments, Cantor, CS, Libraries. robots.txt allows `/api/` with `Crawl-Delay: 1`. |
+| Grove | `grove.stanford.edu/events` (events embedded in the page) | Undergrad clubs, class councils, GSC. Public items only; RSVP links aren't followed. |
 | CardinalEngage | Public RSS (`/rss_events`) | Student org events that groups publish publicly. Members-only items (`privacyLevel` ≠ 0) are skipped. |
 | Stanford Athletics | gostanford.com schedule API | Home and neutral-site games at Stanford. |
 | Luma (nearby) | Luma discover API centered on campus | Bay Area-wide, so only events on campus (≤1.2 km, or geocoded to the city of Stanford) or that name Stanford are kept. |
@@ -37,6 +38,7 @@ Every fetch checks robots.txt, waits at least 1 second per domain, and identifie
 - **Unchanged listings are skipped.** Each raw listing is stored with a content fingerprint (`raw_listings.contentHash`). On the next run, listings with the same fingerprint just get their `fetchedAt` bumped; only new or edited ones are normalized and sent to the model. In steady state that's a few events per run instead of ~1,000.
 - **Unchanged pages are skipped.** Model-read pages (GSB, HAI, FSI) are hashed after stripping; if the text is the same as last time, the model isn't called at all.
 - **Rules first.** Listings the rules drop (billing dates, research studies) never reach the model, and the model tags in batches of 15.
+- **Check source health with `pnpm coverage`.** Lists each feed with its upcoming events (next 14 days) and flags feeds that are `skipped` (e.g. no `MODEL_API_KEY`), `failing`, `empty` (3 runs with 0 listings) or `stale`.
 - **Bump `PIPELINE_VERSION`** in `convex/lib/fingerprint.ts` when tagging logic changes, to reprocess everything once.
 
 ## Layout
