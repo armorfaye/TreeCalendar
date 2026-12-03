@@ -28,12 +28,14 @@ export function monthDays(anchor: Date): Date[] {
   return Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
 }
 
-export type ViewMode = "day" | "week" | "month" | "posters";
+export type ViewMode = "list" | "day" | "week" | "month" | "posters";
 
 /** The days a view shows around `anchor`. On phones the week view shows three days. */
 export function visibleDays(view: ViewMode, anchor: Date, compact: boolean): Date[] {
   if (view === "month") return monthDays(anchor);
   if (view === "day") return [startOfDay(anchor)];
+  // The list reads forward from the anchor, so it opens on today instead of last Sunday.
+  if (view === "list") return Array.from({ length: 7 }, (_, i) => addDays(startOfDay(anchor), i));
   if (view === "week" && compact) return [0, 1, 2].map((i) => addDays(startOfDay(anchor), i));
   const start = startOfWeek(anchor);
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
@@ -76,6 +78,18 @@ export const occursOn = (e: Span, day: Date) => {
   const to = addDays(day, 1).getTime();
   return e.startTime < to && Math.max(e.endTime, e.startTime + 1) > from;
 };
+
+/** The hour (0–23) of `day` a timed event starts in; one that began on an earlier day counts at midnight. */
+export const startHourOn = (e: Span, day: Date) => new Date(Math.max(e.startTime, day.getTime())).getHours();
+
+/** Parts of the day the list view groups events under, by starting hour. */
+export const BANDS = [
+  { label: "Morning", from: 0 },
+  { label: "Midday", from: 11 },
+  { label: "Afternoon", from: 14 },
+  { label: "Evening", from: 17 },
+] as const;
+export const bandOf = (hour: number) => BANDS.reduce((label, b) => (hour >= b.from ? b.label : label), BANDS[0].label as string);
 
 /**
  * Side-by-side columns for overlapping timed events in one day, like Google Calendar.

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AgendaList } from "@/components/calendar/agenda-list";
 import { MonthView } from "@/components/calendar/month-view";
 import { PosterBoard } from "@/components/calendar/poster-board";
 import { EventPeek } from "@/components/calendar/event-peek";
@@ -20,6 +21,7 @@ import { addDays, rangeTitle, startOfDay, step, visibleDays, type ViewMode } fro
 
 const WIDE = 900;
 const VIEWS: { id: ViewMode; label: string; icon: IconName }[] = [
+  { id: "list", label: "List", icon: "columns" },
   { id: "day", label: "Day", icon: "columns" },
   { id: "week", label: "Week", icon: "columns" },
   { id: "month", label: "Month", icon: "grid" },
@@ -36,7 +38,8 @@ export default function CalendarScreen() {
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [railOpen, setRailOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
-  const view = prefs.view;
+  // Until a view is picked, phones open on the list: three cramped columns are a poor first look.
+  const view = prefs.view ?? (compact ? "list" : "week");
 
   // Posters always show a full week; phones see three days in week view.
   const days = useMemo(() => visibleDays(view === "posters" ? "week" : view, anchor, compact && view !== "posters"), [view, anchor, compact]);
@@ -144,6 +147,8 @@ export default function CalendarScreen() {
             <MonthView days={days} anchor={anchor} events={events} compact={compact} onSelectDay={(d) => setAnchor(startOfDay(d))} onOpenDay={openDay} onOpen={setOpen} />
           ) : view === "posters" ? (
             <PosterBoard days={days} events={events} onOpen={setOpen} />
+          ) : view === "list" ? (
+            <AgendaList days={days} events={events} onOpen={setOpen} />
           ) : (
             <TimeGrid days={days} events={events} onOpen={setOpen} onOpenDay={openDay} />
           )}

@@ -11,7 +11,8 @@ export type CalendarPrefs = {
   hostColors: Partial<Record<Host, Swatch>>;
   themeColors: Partial<Record<Theme, Swatch>>;
   colorBy: "theme" | "host";
-  view: ViewMode;
+  /** The last view picked; null until the student picks one (phones then open on the list, wide screens on the week). */
+  view: ViewMode | null;
   freeFoodOnly: boolean;
   savedOnly: boolean;
   /** The student's own calendars (my_calendars ids) that are switched off, and their colors. */
@@ -27,7 +28,7 @@ export const DEFAULT_PREFS: CalendarPrefs = {
   hostColors: {},
   themeColors: {},
   colorBy: "theme",
-  view: "week",
+  view: null,
   freeFoodOnly: false,
   savedOnly: false,
   hiddenMine: [],
