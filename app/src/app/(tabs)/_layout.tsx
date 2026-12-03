@@ -40,14 +40,12 @@ export default function TabsLayout() {
       <Tabs.Screen name="explore" options={{ title: "Explore", tabBarButtonTestID: "tab-explore", tabBarIcon: tabIcon("compass") }} />
       <Tabs.Screen name="map" options={{ title: "Map", tabBarButtonTestID: "tab-map", tabBarIcon: tabIcon("map-pin") }} />
       <Tabs.Screen name="feed" options={{ title: "Ask", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("search") }} />
-      <Tabs.Screen name="following" options={{ title: "Following", tabBarButtonTestID: "tab-following", tabBarIcon: tabIcon("bookmark") }} />
+      <Tabs.Screen name="saved" options={{ title: "Saved", tabBarButtonTestID: "tab-saved", tabBarIcon: tabIcon("bookmark") }} />
       <Tabs.Screen
         name="friends"
         options={{ title: "Friends", tabBarButtonTestID: "tab-friends", tabBarIcon: tabIcon("users"), tabBarBadge: requests || undefined }}
       />
       <Tabs.Screen name="profile" options={{ title: "Me", tabBarButtonTestID: "tab-profile", tabBarIcon: tabIcon("user") }} />
-      {/* Reachable from Following ("Saved events"); off the bar to keep it to the main views. */}
-      <Tabs.Screen name="saved" options={{ title: "Saved", href: null }} />
     </Tabs>
   );
 }
