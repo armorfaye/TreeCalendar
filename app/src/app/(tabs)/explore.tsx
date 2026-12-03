@@ -65,7 +65,7 @@ export default function ExploreScreen() {
             <Text style={type.screenTitle}>Explore</Text>
             <Text style={[type.meta, { color: colors.muted, marginTop: 2 }]}>
               How Stanford’s offices, labs, programs, communities and upcoming events link to each other, mapped from {STATS.pages.toLocaleString()} public pages and every event on
-              TreeCalendar.
+              Canopy.
             </Text>
           </View>
           <View style={styles.stats}>

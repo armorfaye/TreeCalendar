@@ -9,7 +9,7 @@ import { colors, layout, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 
 /**
- * Where TreeCalendar's events come from. Public (no sign-in), so the website can link here:
+ * Where Canopy's events come from. Public (no sign-in), so the website can link here:
  * /sources on the web build.
  */
 export default function Sources() {
@@ -26,7 +26,7 @@ export default function Sources() {
           Where our events come from
         </Text>
         <Text style={styles.body}>
-          TreeCalendar collects events from public Stanford calendars and club pages, then sorts and tags them. Every event links back to where it was posted.
+          Canopy collects events from public Stanford calendars and club pages, then sorts and tags them. Every event links back to where it was posted.
         </Text>
 
         <View style={styles.rules}>
@@ -70,7 +70,7 @@ export default function Sources() {
         )}
 
         <Text style={styles.fine}>
-          Run a Stanford calendar we’re missing, or want yours removed? Tell us and we’ll add or drop it. TreeCalendar is a student project and isn’t affiliated with Stanford University.
+          Run a Stanford calendar we’re missing, or want yours removed? Tell us and we’ll add or drop it. Canopy is a student project and isn’t affiliated with Stanford University.
         </Text>
       </ScrollView>
     </Screen>
