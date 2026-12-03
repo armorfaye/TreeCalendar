@@ -100,7 +100,7 @@ export function buildGraph(events: GraphEvent[] | null | undefined): Graph {
   for (const e of edges) if (e.kind === "event") counts.set(e.s, (counts.get(e.s) ?? 0) + 1);
   for (const org of organizers.values()) {
     const n = counts.get(org.id) ?? 0;
-    org.description = `${n} upcoming event${n === 1 ? "" : "s"} on TreeCalendar.`;
+    org.description = `${n} upcoming event${n === 1 ? "" : "s"} on Canopy.`;
     org.inbound = n;
   }
   const byId = new Map(nodes.map((n) => [n.id, n]));

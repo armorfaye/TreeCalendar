@@ -1,6 +1,6 @@
-# TreeCalendar
+# Canopy (formerly TreeCalendar)
 
-Everything happening at Stanford, for Stanford students. TreeCalendar pulls public campus calendars into one feed: talks, concerts, games, study breaks, and free food. Students sign in with their Stanford account, save events, add them to their calendar, see which friends are going, and can just ask ("free food tonight near Gates").
+Everything happening at Stanford, for Stanford students. Canopy pulls public campus calendars into one feed: talks, concerts, games, study breaks, and free food. Students sign in with their Stanford account, save events, add them to their calendar, see which friends are going, and can just ask ("free food tonight near Gates").
 
 A student project. Not affiliated with Stanford University.
 

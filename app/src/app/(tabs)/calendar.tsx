@@ -98,7 +98,7 @@ export default function CalendarScreen() {
         <View style={styles.toolbarLeft}>
           {wide ? (
             <View style={styles.brand}>
-              <Brand />
+              <Text style={type.detailTitle}>Calendar</Text>
             </View>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel="Calendars and filters" onPress={() => setRailOpen(true)} style={styles.iconButton}>

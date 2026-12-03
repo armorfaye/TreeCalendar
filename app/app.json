@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TreeCalendar",
+    "name": "Canopy",
     "slug": "treecalendar",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -40,7 +40,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "TreeCalendar adds events you choose to your calendar."
+          "calendarPermission": "Canopy adds events you choose to your calendar."
         }
       ]
     ],

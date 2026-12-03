@@ -9,7 +9,7 @@ import { AddToCalendar } from "@/components/add-to-calendar";
 import { Button } from "@/components/button";
 import { CorrectionForm } from "@/components/calendar/correction-form";
 import { Icon } from "@/components/icon";
-import { Centered, Empty, Screen } from "@/components/ui";
+import { AppHeader, Centered, Empty, Screen } from "@/components/ui";
 import { CATEGORY_COLORS, colors, layout, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -43,7 +43,9 @@ export default function EventDetail() {
   const place = event.isOnline ? "Online" : [event.venue, event.address].filter(Boolean).join(" · ");
 
   return (
-    <Screen>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <AppHeader />
+      <Screen edges={[]}>
       <View style={styles.nav}>
         <Pressable testID="back" accessibilityLabel="Back" hitSlop={10} onPress={() => (router.canGoBack() ? router.back() : router.replace("/feed"))}>
           <Icon name="chevron-left" size={26} />
@@ -84,7 +86,7 @@ export default function EventDetail() {
             <View style={styles.fact}>
               <Icon name="users" size={20} color={colors.green} />
               <Text style={[styles.factMain, { flex: 1, color: colors.green }]}>
-                {event.friendsGoing.length ? friendsLine(event.friendsGoing) : `${event.goingCount} going on TreeCalendar`}
+                {event.friendsGoing.length ? friendsLine(event.friendsGoing) : `${event.goingCount} going on Canopy`}
               </Text>
             </View>
           ) : null}
@@ -118,7 +120,8 @@ export default function EventDetail() {
           <Button testID="suggest-correction" label="Suggest a correction" variant="ghost" onPress={() => setCorrecting("form")} />
         )}
       </ScrollView>
-    </Screen>
+      </Screen>
+    </View>
   );
 }
 

@@ -18,8 +18,8 @@ export default function SignIn() {
       <View style={styles.page}>
         <View style={styles.hero}>
           <Brand size={34} />
-          <Text style={styles.title}>Everything happening at Stanford, in one place.</Text>
-          <Text style={styles.body}>Talks, concerts, games, study breaks, and free food — pulled from campus calendars and sorted for you.</Text>
+          <Text style={styles.title}>Stanford’s events, offices, labs and programs, in one place.</Text>
+          <Text style={styles.body}>Talks, study breaks and free food from 40+ campus calendars, plus a map and a guide to the offices and programs most students never hear about.</Text>
         </View>
         <View style={styles.actions}>
           {error ? (
