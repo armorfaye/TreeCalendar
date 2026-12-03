@@ -28,10 +28,13 @@ A student project. Not affiliated with Stanford University.
 | Eventbrite | "Events in Stanford, CA" search pages (JSON-LD) | Only events on campus or at a Stanford venue. |
 | Partiful, Luma, Eventbrite links | Event page JSON-LD | Pages linked from a Stanford listing are followed. Pages marked `noindex` (private) are skipped; a linked page is retired once its event is over. Partiful has no public directory, so this is the only way in. |
 | GSB, HAI, FSI | Listing page read by the model | No feed or structured data. Runs only with `MODEL_API_KEY`, and only when the page text changes. |
+| Mailing lists | Announcement emails to `events@<INBOUND_EMAIL_DOMAIN>`, read by the model | Only lists added with `pnpm email:add-list`, and only open lists anyone can join. Mail that fails SPF/DMARC is dropped. See [Email](#email). |
 
 Skipped on purpose: the logged-in parts of CardinalEngage, Stanford Live (robots.txt disallows all), Stanford Law events (`/events/` disallowed), Stanford Libraries' own calendar (disallowed; its events are on Localist anyway). Add sources in `convex/adapters/index.ts`.
 
 Every fetch checks robots.txt, waits at least 1 second per domain, and identifies as `TreeCalendarBot`. The exception is a student's own subscribed calendar (My calendars): that's a link they gave us to their own calendar, read the way a calendar app would, so robots.txt isn't consulted; the per-domain throttle still applies, and redirects to IP addresses or internal hosts are refused. Only public listings are read and no attendee data is stored (guest counts and ticket data in Luma/CardinalEngage responses are ignored).
+
+The public **Data sources** page (`/sources` in the app, no sign-in needed) lists every source above, how it's read, and when it was last updated, so the website can link to it. It's built from the `feeds` table (`convex/sources.ts`), so new sources show up on their own. Students' own calendars and forwarding addresses never appear there.
 
 ### Keeping cost down
 
@@ -91,9 +94,29 @@ pnpm app
 | Variable | Default | Purpose |
 | - | - | - |
 | `MODEL_API_KEY` | — | Groq API key. Without it, tagging and Ask use rules only. |
-| `MODEL_BASE_URL` | `https://api.groq.com/openai/v1` | Any OpenAI-compatible endpoint |
+| `MODEL_BASE_URL` | `https://api.groq.com/openai/v1` | Any OpenAI-compatible endpoint. For Claude use `https://api.anthropic.com/v1` with `MODEL_NAME=claude-haiku-5-5` (the client switches to strict schemas and drops `temperature` for Anthropic). |
 | `MODEL_NAME` | `openai/gpt-oss-20b` | |
 | `MODEL_FALLBACK_BASE_URL`, `MODEL_FALLBACK_API_KEY`, `MODEL_FALLBACK_NAME` | — | Optional second provider (e.g. Cerebras) used on rate limits |
+
+### Email
+
+Two ways events arrive by email (`convex/inbound.ts`). Both need `MODEL_API_KEY`; the email is read once and thrown away, and only the extracted events are kept.
+
+- **Forwarding address (private).** In My calendars, a student taps "Get my forwarding address" and gets `cal-xxxxxxxxxxxx@<domain>`. Club emails they forward there (by hand, or with an Outlook rule) become events in a calendar only they can see. Removing that calendar turns the address off. Limit: 60 emails per student per day.
+- **Public mailing lists.** Subscribe `events@<domain>` to open club lists or newsletters, then allow each one: `pnpm email:add-list '{"address": "club@lists.stanford.edu", "name": "Club name"}'` (`pnpm email:remove-list '{"address": "..."}'` to stop). Mail from lists that aren't added is dropped. Their events are public and show on the Data sources page.
+
+Setup: point an inbound-mail provider at `https://<deployment>.convex.site/inbound-email`, authenticated with `Authorization: Bearer <INBOUND_EMAIL_SECRET>` (or `?token=` if the provider can't send headers). Postmark's inbound webhook JSON works as is. Anything else (e.g. a Cloudflare Email Worker) can post `{ to, from, subject, text, html, date, messageId, headers }`.
+
+| Variable | Purpose |
+| - | - |
+| `INBOUND_EMAIL_DOMAIN` | Domain the provider receives mail for, e.g. `in.treecalendar.app`. Without it, the forwarding option is hidden. |
+| `INBOUND_EMAIL_SECRET` | Shared secret the provider sends with each message |
+
+Stanford's Office 365 may block *automatic* forwarding to outside addresses; manual forwarding still works.
+
+### Usage numbers
+
+`pnpm stats` prints sign-ups, students active today / in the last 7 and 30 days, a daily active count, and how features are used (saves, Going, friends, own calendars). Tracking is one row per student per day they open the app (`activity_days`), deleted with their account. No page views, searches, or clicks are recorded, and nothing goes to an analytics company.
 
 ## Checks
 

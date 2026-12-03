@@ -1,5 +1,5 @@
 import { useConvexAuth } from "convex/react";
-import { Redirect } from "expo-router";
+import { Link, Redirect } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Button } from "@/components/button";
@@ -29,7 +29,12 @@ export default function SignIn() {
           ) : null}
           <Button testID="sign-in-stanford" label="Sign in with Stanford" icon={<Icon name="tree" size={18} color={colors.white} />} loading={busy} onPress={start} />
           <Text style={styles.fine}>You&apos;ll sign in with your SUNet ID and Duo through Stanford Login. Only @stanford.edu accounts can join.</Text>
-          <Text style={styles.fine}>A student project. Not affiliated with Stanford University.</Text>
+          <Text style={styles.fine}>
+            A student project. Not affiliated with Stanford University.{" "}
+            <Link href="/sources" style={styles.link}>
+              Where our events come from
+            </Link>
+          </Text>
         </View>
       </View>
     </Screen>
@@ -44,4 +49,5 @@ const styles = StyleSheet.create({
   actions: { gap: space.md, paddingBottom: space.xxl },
   error: { ...type.meta, color: colors.danger, textAlign: "center" },
   fine: { ...type.tag, color: colors.subtle, textAlign: "center" },
+  link: { color: colors.brand, textDecorationLine: "underline" },
 });

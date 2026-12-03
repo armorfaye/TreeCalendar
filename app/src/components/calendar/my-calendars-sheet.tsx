@@ -1,7 +1,7 @@
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
@@ -63,6 +63,7 @@ export function MyCalendarsSheet({ visible, calendars, compact, onClose }: Props
               <CalendarItem key={c._id} calendar={c} />
             ))}
 
+            <ForwardEmails hasAddress={calendars.some((c) => c.kind === "email")} />
             <AddForm />
             <Help />
           </ScrollView>
@@ -89,11 +90,16 @@ function CalendarItem({ calendar: c }: { calendar: MyCalendar }) {
     }
   };
 
+  const isEmail = c.kind === "email";
   const status = c.lastError
     ? null
-    : c.syncing
-      ? "Importing…"
-      : `${c.eventCount ?? 0} events · updated ${c.lastFetchedAt ? ago(c.lastFetchedAt) : "—"}`;
+    : isEmail
+      ? c.lastFetchedAt
+        ? `${c.eventCount ?? 0} events · last email ${ago(c.lastFetchedAt)}`
+        : "Waiting for your first email"
+      : c.syncing
+        ? "Importing…"
+        : `${c.eventCount ?? 0} events · updated ${c.lastFetchedAt ? ago(c.lastFetchedAt) : "—"}`;
 
   return (
     <View style={styles.item}>
@@ -108,12 +114,18 @@ function CalendarItem({ calendar: c }: { calendar: MyCalendar }) {
         accessibilityLabel="Calendar name"
         style={styles.nameInput}
       />
-      <Text style={styles.host}>{c.host}</Text>
+      <Text style={styles.host} selectable>
+        {isEmail ? `Forward to ${c.host}` : c.host}
+      </Text>
       {status ? <Text style={styles.status}>{status}</Text> : null}
       {c.lastError ? <Text style={styles.error}>{c.lastError}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.itemActions}>
-        <ActionLink icon="refresh" label="Refresh now" onPress={() => run(() => refresh({ id: c._id }))} />
+        {isEmail ? (
+          <ActionLink label="Copy address" onPress={() => copyText(c.host)} />
+        ) : (
+          <ActionLink icon="refresh" label="Refresh now" onPress={() => run(() => refresh({ id: c._id }))} />
+        )}
         {confirming ? (
           <>
             <ActionLink label="Cancel" onPress={() => setConfirming(false)} />
@@ -134,6 +146,57 @@ function ActionLink({ icon, label, danger, onPress }: { icon?: "refresh" | "tras
       {icon ? <Icon name={icon} size={15} color={tone} /> : null}
       <Text style={[styles.actionText, { color: tone }, danger && { fontWeight: "600" }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+async function copyText(text: string) {
+  if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
+    await navigator.clipboard.writeText(text).catch(() => {});
+    return;
+  }
+  await Share.share({ message: text }).catch(() => {});
+}
+
+/** A private address the student forwards club emails to; their events land in a calendar of their own. */
+function ForwardEmails({ hasAddress }: { hasAddress: boolean }) {
+  const status = useQuery(api.inbound.forwarding);
+  const create = useMutation(api.inbound.createForwardingAddress);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!status?.available || hasAddress) return hasAddress ? <ForwardTips /> : null;
+
+  const submit = async () => {
+    setSending(true);
+    setError(null);
+    try {
+      await create();
+    } catch (e) {
+      setError(errorText(e, "Couldn't make an address. Try again."));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <View style={styles.add}>
+      <Text style={styles.sectionTitle}>Club emails</Text>
+      <Text style={styles.sub2}>
+        Get a private address to forward club and mailing-list emails to. An AI model pulls out the events, and they go into a calendar only you can see. The email itself isn’t kept.
+      </Text>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <Button label="Get my forwarding address" variant="outline" onPress={submit} loading={sending} />
+    </View>
+  );
+}
+
+function ForwardTips() {
+  return (
+    <View style={styles.add}>
+      <Text style={styles.sectionTitle}>Forwarding club emails</Text>
+      <Text style={styles.sub2}>
+        Forward any event email to your address above. To do it automatically in Outlook on the web: Settings → Mail → Rules → Add new rule, pick the club’s list or sender, then “Forward to” your address. Removing the calendar turns the address off.
+      </Text>
+    </View>
   );
 }
 
@@ -217,6 +280,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { ...type.detailTitle, color: colors.ink },
   sub: { ...type.meta, color: colors.muted, marginTop: -space.sm },
+  sub2: { ...type.meta, color: colors.muted },
   item: { gap: 2, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   nameInput: { ...type.bodyStrong, color: colors.ink, paddingVertical: 2, outlineStyle: "none" } as object,
   host: { ...type.tag, color: colors.subtle },

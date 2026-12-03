@@ -25,8 +25,10 @@ export function createClient(options: ClientOptions): CompleteFn {
   const { baseUrl, apiKey, model = DEFAULT_MODEL, jsonSchema, schemaName = "events", reasoningEffort = "low", maxCompletionTokens = 4000, maxRetries429 = 4, maxRetryWaitMs = 60_000, timeoutMs = 90_000 } = options;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const fetchImpl = options.fetchImpl ?? fetch;
+  // Anthropic's OpenAI-compatible endpoint only takes strict schemas (every object closed) and rejects temperature.
+  const anthropic = isAnthropic(baseUrl);
   const responseFormat = jsonSchema
-    ? { type: "json_schema", json_schema: { name: schemaName, schema: jsonSchema, strict: false } }
+    ? { type: "json_schema", json_schema: anthropic ? { name: schemaName, schema: closeObjects(jsonSchema), strict: true } : { name: schemaName, schema: jsonSchema, strict: false } }
     : { type: "json_object" };
 
   return async (messages) => {
@@ -38,7 +40,7 @@ export function createClient(options: ClientOptions): CompleteFn {
         body: JSON.stringify({
           model,
           messages,
-          temperature: 0,
+          ...(anthropic ? {} : { temperature: 0 }),
           reasoning_effort: reasoningEffort,
           max_completion_tokens: maxCompletionTokens,
           response_format: responseFormat,
@@ -61,6 +63,36 @@ export function createClient(options: ClientOptions): CompleteFn {
       return content;
     }
   };
+}
+
+export function isAnthropic(baseUrl: string): boolean {
+  try {
+    return new URL(baseUrl).hostname === "api.anthropic.com";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Copy of a JSON schema in the form Anthropic's strict mode accepts: `additionalProperties: false` on
+ * every object, and a nullable enum (`type: ["string", "null"]`) rewritten as `anyOf`.
+ */
+export function closeObjects(schema: unknown): Record<string, unknown> {
+  const walk = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(walk);
+    if (!node || typeof node !== "object") return node;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node)) out[k] = k === "properties" && v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, sub]) => [name, walk(sub)])) : walk(v);
+    const isObject = out.type === "object" || (Array.isArray(out.type) && out.type.includes("object")) || "properties" in out;
+    if (isObject && !("additionalProperties" in out)) out.additionalProperties = false;
+    if (Array.isArray(out.type) && out.type.includes("null") && Array.isArray(out.enum)) {
+      const { type, enum: values, ...rest } = out;
+      const types = (type as unknown[]).filter((t) => t !== "null");
+      return { ...rest, anyOf: [{ type: types.length === 1 ? types[0] : types, enum: (values as unknown[]).filter((v) => v !== null) }, { type: "null" }] };
+    }
+    return out;
+  };
+  return walk(schema) as Record<string, unknown>;
 }
 
 export function withFallback(primary: CompleteFn, fallback: CompleteFn): CompleteFn {

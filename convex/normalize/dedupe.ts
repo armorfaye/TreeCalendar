@@ -10,6 +10,10 @@ export type EventSource = { url: string; source: string; sourceId: string };
 export const DEDUPE_TIMEZONE = "America/Los_Angeles";
 export const FUZZY_WINDOW_MS = 2 * 3600_000;
 export const TITLE_SIMILARITY_MIN = 0.85;
+/** Title similarity needed when two listings share the exact start time and place. */
+export const SAME_SLOT_SIMILARITY_MIN = 0.6;
+/** Words (after stopwords) a title needs before an exact match merges across rooms; "Study Hall" isn't enough. */
+const SAME_TITLE_MIN_WORDS = 3;
 
 const STOPWORDS = new Set([
   "a", "an", "the", "and", "or", "of", "at", "in", "on", "for", "with", "by", "to", "from", "x", "vs", "presents", "hosted", "event",
@@ -92,13 +96,27 @@ export async function findDuplicate(ctx: Pick<QueryCtx, "db">, event: Normalized
   const nearby = window.filter(candidate);
   const place = placeOf(event);
   if (!place) return null;
+  const title = normalizeTitle(event.title);
   let best: { doc: Doc<"events">; score: number } | null = null;
   for (const doc of nearby) {
-    if (placeOf(doc) !== place) continue;
+    const sameStart = doc.startTime === event.startTime;
+    // Same name at the same minute is the same event, however each source spells the room ("DINKAUD").
+    if (sameStart && title.split(" ").length >= SAME_TITLE_MIN_WORDS && normalizeTitle(doc.title) === title) return doc;
+    if (!samePlace(placeOf(doc), place)) continue;
     const score = titleSimilarity(doc.title, event.title);
-    if (score >= TITLE_SIMILARITY_MIN && (!best || score > best.score)) best = { doc, score };
+    // Same room at the same minute: a looser title match is enough ("An Evening with Ed Catmull" vs "Toy Story Screening with Ed Catmull").
+    const min = sameStart ? SAME_SLOT_SIMILARITY_MIN : TITLE_SIMILARITY_MIN;
+    if (score >= min && (!best || score > best.score)) best = { doc, score };
   }
   return best?.doc ?? null;
+}
+
+/** "cemex auditorium" and "stanford university cemex auditorium" are the same place. */
+export function samePlace(a: string, b: string): boolean {
+  if (a === b) return true;
+  // "stanford" is the fallback for a listing with no venue, so it says nothing about the room.
+  if ([a, b].some((p) => p === "online" || p === "stanford" || p.length < 4)) return false;
+  return a.includes(b) || b.includes(a);
 }
 
 const richer = (a: string | undefined, b: string | undefined) => (b && (!a || b.length > a.length) ? b : a);

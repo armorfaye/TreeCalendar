@@ -1,6 +1,7 @@
-import { useConvexAuth, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
+import { useEffect } from "react";
 import { Platform, Text, View, useWindowDimensions, type ColorValue } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
@@ -27,6 +28,11 @@ export default function TabsLayout() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const friends = useQuery(api.friends.list, isAuthenticated ? {} : "skip");
   const { width } = useWindowDimensions();
+  const ping = useMutation(api.stats.ping);
+  // Counts the student as active today (once per day, server side) for usage numbers.
+  useEffect(() => {
+    if (isAuthenticated) ping().catch(() => {});
+  }, [isAuthenticated, ping]);
   if (!isLoading && !isAuthenticated) return <Redirect href="/sign-in" />;
   const requests = friends?.incoming.length ?? 0;
   const sidebar = Platform.OS === "web" && width >= 1024;

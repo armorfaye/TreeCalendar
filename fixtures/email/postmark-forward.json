@@ -1,0 +1,15 @@
+{
+  "From": "Student Example <student@stanford.edu>",
+  "To": "\"My events\" <cal-abcdefghjkmn@in.example.test>",
+  "OriginalRecipient": "cal-abcdefghjkmn@in.example.test",
+  "Cc": "",
+  "Subject": "Fwd: Winter Showcase next Friday!",
+  "Date": "Fri, 20 Nov 2026 08:30:00 -0800",
+  "MessageID": "a1b2c3d4-0000-4000-8000-000000000001",
+  "TextBody": "---------- Forwarded message ---------\nFrom: Stanford Dance Collective <dance-collective@lists.stanford.edu>\nDate: Thu, Nov 19, 2026 at 6:12 PM\nSubject: Winter Showcase next Friday!\n\nHi dancers,\n\nOur Winter Showcase is Friday, December 4 at 7:00 PM in Roble Gym Studio 1. Doors open at 6:30. Free for students, snacks provided.\n\nDetails: https://example.org/dance/winter-showcase\n\nTo unsubscribe from this list, visit https://mailman.stanford.edu/mailman/listinfo/dance-collective",
+  "HtmlBody": "",
+  "Headers": [
+    { "Name": "Received-SPF", "Value": "pass (sender SPF authorized)" },
+    { "Name": "Message-ID", "Value": "<a1b2c3d4-0000-4000-8000-000000000001@mail.example>" }
+  ]
+}

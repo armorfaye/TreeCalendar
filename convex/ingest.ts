@@ -246,7 +246,8 @@ export const runDue = internalMutation({
   handler: async (ctx, { force, limit }) => {
     await ensureDefaults(ctx);
     const now = Date.now();
-    const due = force ? (await ctx.db.query("feeds").collect()).filter((f) => f.enabled) : await selectDueFeeds(ctx, now, limit);
+    // Mailing-list feeds (tier "email") are filled by inbound.ts when mail arrives, never fetched.
+    const due = (force ? (await ctx.db.query("feeds").collect()).filter((f) => f.enabled) : await selectDueFeeds(ctx, now, limit)).filter((f) => f.tier !== "email");
     for (const feed of due) {
       await ctx.db.patch(feed._id, { nextFetchAt: now + feed.intervalMinutes * MINUTE });
       await ctx.scheduler.runAfter(0, internal.ingest.runFeed, { feedId: feed._id });

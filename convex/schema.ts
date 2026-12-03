@@ -168,7 +168,12 @@ export default defineSchema({
     name: v.string(),
     url: v.string(),
     host: v.string(),
-    kind: v.union(v.literal("outlook"), v.literal("google"), v.literal("canvas"), v.literal("apple"), v.literal("other")),
+    kind: v.union(v.literal("outlook"), v.literal("google"), v.literal("canvas"), v.literal("apple"), v.literal("other"), v.literal("email")),
+    /**
+     * kind "email": the local part of the student's private forwarding address. `url` is then
+     * `mailto:<address>` and `host` the address itself. Events arrive by email, never by fetching.
+     */
+    inboxToken: v.optional(v.string()),
     createdAt: v.number(),
     lastFetchedAt: v.optional(v.number()),
     nextFetchAt: v.number(),
@@ -176,7 +181,8 @@ export default defineSchema({
     eventCount: v.optional(v.number()),
   })
     .index("by_user", ["userId", "createdAt"])
-    .index("by_nextFetchAt", ["nextFetchAt"]),
+    .index("by_nextFetchAt", ["nextFetchAt"])
+    .index("by_inboxToken", ["inboxToken"]),
 
   /** Events read from a my_calendars feed. Replaced on every sync; never shown to anyone else. */
   my_events: defineTable({
@@ -197,7 +203,6 @@ export default defineSchema({
     .index("by_calendar", ["calendarId", "uid"])
     .index("by_user_start", ["userId", "startTime"]),
 
-  /** Sliding-window counters (friend requests, model calls) keyed by user + kind. */
   /** A student's report that an event's details are wrong. Reviewed by hand in the Convex dashboard. */
   corrections: defineTable({
     eventId: v.id("events"),
@@ -213,6 +218,19 @@ export default defineSchema({
     .index("by_status", ["status", "createdAt"])
     .index("by_user", ["userId"]),
 
+  /**
+   * One row per student per day they opened the app, for usage numbers (daily/weekly/monthly
+   * active). Nothing about what they looked at. Deleted with the account.
+   */
+  activity_days: defineTable({
+    userId: v.id("users"),
+    /** YYYY-MM-DD, Pacific. */
+    day: v.string(),
+  })
+    .index("by_day", ["day", "userId"])
+    .index("by_user", ["userId", "day"]),
+
+  /** Sliding-window counters (friend requests, model calls) keyed by user + kind. */
   rate_limits: defineTable({
     userId: v.id("users"),
     kind: v.string(),

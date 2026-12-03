@@ -88,8 +88,9 @@ export default function Profile() {
         <SectionHeader title="Account" />
         <Button testID="sign-out" label="Sign out" variant="outline" onPress={leave} />
         <Button testID="delete-account" label="Delete account" variant="ghost" onPress={confirmDelete} />
+        <Button label="Where our events come from" variant="ghost" onPress={() => router.push("/sources")} />
         <Text style={styles.fine}>
-          Events come from public Stanford calendars (events.stanford.edu, StartX, BASES). TreeCalendar is a student project and isn&apos;t affiliated with Stanford University.
+          Events come from public Stanford calendars and club pages. TreeCalendar is a student project and isn&apos;t affiliated with Stanford University.
         </Text>
       </ScrollView>
     </Screen>
