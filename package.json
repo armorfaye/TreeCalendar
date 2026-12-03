@@ -15,7 +15,8 @@
     "llm:record": "tsx scripts/record-llm.mts",
     "llm:accuracy": "tsx scripts/llm-accuracy.mts",
     "crawl:stanford": "tsx scripts/crawl-stanford.mts && python3 scripts/build_stanford_index.py",
-    "index:stanford": "python3 scripts/build_stanford_index.py"
+    "index:stanford": "python3 scripts/build_stanford_index.py",
+    "discover:events": "tsx scripts/discover-stanford-events.mts"
   },
   "dependencies": {
     "@auth/core": "0.41.3",

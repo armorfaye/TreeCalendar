@@ -132,7 +132,7 @@ export default function ExploreScreen() {
               <View>
                 <Text style={styles.panelTitle}>Pick a node</Text>
                 <Text style={[type.meta, { color: colors.muted }]}>
-                  Each dot is a Stanford website or a program page on one. Lines are real hyperlinks between sites; dashed purple lines join sites that write about the same things. Bigger dots are linked
+                  Each dot is a Stanford website or a program page on one. Lines are real hyperlinks between sites; dashed teal lines join sites that write about the same things. Bigger dots are linked
                   from more of Stanford.
                 </Text>
                 <Text style={[styles.panelTitle, { marginTop: space.lg }]}>Start with</Text>
@@ -158,7 +158,7 @@ export default function ExploreScreen() {
           {INDEX.words.map((w, i) => {
             const t = w.count / maxWord;
             const size = 12 + Math.round(t * 22);
-            const tint = [colors.brand, "#6A4BC4", "#0B7A83", "#B7811F", "#2563C9", "#D63370"][i % 6];
+            const tint = [colors.ink, colors.brand, "#175E54", "#007C92", "#5D4B3C"][i % 5];
             const on = query.toLowerCase() === w.text;
             return (
               <Pressable key={w.text} onPress={() => setQuery(on ? "" : w.text)}>

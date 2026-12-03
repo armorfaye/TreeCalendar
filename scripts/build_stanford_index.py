@@ -40,14 +40,14 @@ jan feb mar apr jun jul aug sep sept oct nov dec january february march april ju
 monday tuesday wednesday thursday friday saturday sunday am pm et pt ca cookies cookie website websites link links""".split())
 
 CATEGORIES = [
-    ("funding", "Funding & fellowships", "#B7811F", r"financial ?aid|fellowship|scholarship|grants?\b|knight-hennessy|globalscholarships|summerfellows|stipend|funding|tuition"),
-    ("research", "Research & labs", "#6A4BC4", r"\blab\b|laborator|institute|research|hai\b|chemh|bio-?x|siepr|\bfsi\b|woods|tomkat|precourt|energy|kingcenter|digital ?economy|clinical ?trials|marlowe|sesur|super\b|ai100|ai lab"),
-    ("academic", "Departments & learning", "#2563C9", r"department|school of|engineering|economics|education|humanities|sciences|\bcs\b|computer science|electrical|mechanical|geophysics|oceans|earth|law school|medicine|writing|rhetoric|introsem|ways|bosp|overseas|teaching|learning|tutoring|coaching|hume|\bpwr\b|oral ?comm|college|curricul|courses?"),
-    ("support", "Student support", "#0B7A83", r"accessible education|\boae\b|vaden|counseling|\bcaps\b|well-?being|bewell|advising|student services|get ?support|medical|dean of students|first-?gen|low-?income|\bfli\b|basic needs|insurance|mind over money|health|community standards|ombuds|emergency"),
-    ("community", "Community & identity", "#D63370", r"community cent|queer|lgbt|black community|el centro|asian american|native american|markaz|women'?s community|\bwcc\b|bechtel|international|religious|spiritual|haas|public service|cardinal service|fraternit|sororit|student engagement|\bose\b|tresidder|military|veteran|belonging|diversity|inclusion|identity"),
-    ("career", "Careers", "#8A4A2C", r"career|internship|job|employer|recruit|postdoc"),
-    ("arts", "Arts & culture", "#E8590C", r"\barts?\b|music|ccrma|museum|exhibit|cantor|theater|theatre|dance|film|creative"),
-    ("library", "Libraries & data", "#2F7D3B", r"librar|archives|special collections|dataworks|earthworks|lane medical|data services|guides"),
+    ("funding", "Funding & fellowships", "#B26F16", r"financial ?aid|fellowship|scholarship|grants?\b|knight-hennessy|globalscholarships|summerfellows|stipend|funding|tuition"),
+    ("research", "Research & labs", "#007C92", r"\blab\b|laborator|institute|research|hai\b|chemh|bio-?x|siepr|\bfsi\b|woods|tomkat|precourt|energy|kingcenter|digital ?economy|clinical ?trials|marlowe|sesur|super\b|ai100|ai lab"),
+    ("academic", "Departments & learning", "#2D5BA8", r"department|school of|engineering|economics|education|humanities|sciences|\bcs\b|computer science|electrical|mechanical|geophysics|oceans|earth|law school|medicine|writing|rhetoric|introsem|ways|bosp|overseas|teaching|learning|tutoring|coaching|hume|\bpwr\b|oral ?comm|college|curricul|courses?"),
+    ("support", "Student support", "#175E54", r"accessible education|\boae\b|vaden|counseling|\bcaps\b|well-?being|bewell|advising|student services|get ?support|medical|dean of students|first-?gen|low-?income|\bfli\b|basic needs|insurance|mind over money|health|community standards|ombuds|emergency"),
+    ("community", "Community & identity", "#E04F39", r"community cent|queer|lgbt|black community|el centro|asian american|native american|markaz|women'?s community|\bwcc\b|bechtel|international|religious|spiritual|haas|public service|cardinal service|fraternit|sororit|student engagement|\bose\b|tresidder|military|veteran|belonging|diversity|inclusion|identity"),
+    ("career", "Careers", "#5D4B3C", r"career|internship|job|employer|recruit|postdoc"),
+    ("arts", "Arts & culture", "#E98300", r"\barts?\b|music|ccrma|museum|exhibit|cantor|theater|theatre|dance|film|creative"),
+    ("library", "Libraries & data", "#6FA287", r"librar|archives|special collections|dataworks|earthworks|lane medical|data services|guides"),
 ]
 CAT_RE = [(c, re.compile(rx, re.I)) for c, _, _, rx in CATEGORIES]
 

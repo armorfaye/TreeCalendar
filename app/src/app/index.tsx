@@ -4,7 +4,7 @@ import { Redirect } from "expo-router";
 import { Brand, Centered } from "@/components/ui";
 import { api } from "@/convex/_generated/api";
 
-/** Signed out -> sign-in; signed in without interests -> onboarding; else Discover. */
+/** Signed out -> sign-in; signed in without interests -> onboarding; else the calendar. */
 export default function Index() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
@@ -18,5 +18,5 @@ export default function Index() {
     );
   }
   if (me === null) return <Redirect href="/sign-in" />;
-  return <Redirect href={me.onboarded ? "/discover" : "/onboarding"} />;
+  return <Redirect href={me.onboarded ? "/calendar" : "/onboarding"} />;
 }

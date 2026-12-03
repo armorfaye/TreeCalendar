@@ -14,6 +14,23 @@ import { clearAuthOnFreshInstall } from "@/lib/first-launch";
 
 WebBrowser.maybeCompleteAuthSession();
 
+/** Web only: the two type families, and small details browsers need (selection colour, smooth text). */
+if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("tc-fonts")) {
+  const link = document.createElement("link");
+  link.id = "tc-fonts";
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap";
+  document.head.appendChild(link);
+  const style = document.createElement("style");
+  style.textContent = `
+    html, body { font-family: 'Source Sans 3', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #2E2D29; }
+    ::selection { background: rgba(140, 21, 21, 0.14); }
+    input, textarea { font-family: inherit; }
+    [role="button"], [role="link"], a { transition: background-color .12s ease, opacity .12s ease; }
+  `;
+  document.head.appendChild(style);
+}
+
 const secureStorage = {
   getItem: SecureStore.getItemAsync,
   setItem: SecureStore.setItemAsync,

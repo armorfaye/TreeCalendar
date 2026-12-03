@@ -93,10 +93,10 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
         ctx.moveTo(s.x!, s.y!);
         ctx.lineTo(t.x!, t.y!);
         if (on) {
-          ctx.strokeStyle = l.kind === "topic" ? "rgba(106,75,196,0.75)" : "rgba(140,21,21,0.55)";
+          ctx.strokeStyle = l.kind === "topic" ? "rgba(0,124,146,0.8)" : "rgba(140,21,21,0.55)";
           ctx.lineWidth = 1.4 / view.k + 0.4;
         } else {
-          ctx.strokeStyle = l.kind === "topic" ? "rgba(106,75,196,0.16)" : `rgba(22,23,29,${selected || highlighted.size ? 0.025 : 0.05 + Math.min(0.08, l.w * 0.01)})`;
+          ctx.strokeStyle = l.kind === "topic" ? "rgba(0,124,146,0.18)" : `rgba(22,23,29,${selected || highlighted.size ? 0.025 : 0.05 + Math.min(0.08, l.w * 0.01)})`;
           ctx.lineWidth = 0.6;
         }
         if (l.kind === "topic") ctx.setLineDash([3, 3]);
@@ -124,7 +124,7 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
         ctx.globalAlpha = 1;
       }
       // labels: big nodes, highlighted, selected neighborhood, and more as you zoom in
-      ctx.font = `${12 / view.k}px -apple-system, system-ui, sans-serif`;
+      ctx.font = `600 ${12.5 / view.k}px "Source Sans 3", system-ui, sans-serif`;
       ctx.textAlign = "center";
       const boxes: [number, number, number, number][] = [];
       const order = [...nodes].sort((a, b) => (b.id === selected ? 1 : 0) - (a.id === selected ? 1 : 0) || b.r - a.r);
@@ -141,9 +141,9 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
         if (!force && boxes.some((b) => bx[0] < b[0] + b[2] && bx[0] + bx[2] > b[0] && bx[1] < b[1] + b[3] && bx[1] + bx[3] > b[1])) continue;
         boxes.push(bx);
         ctx.lineWidth = 3 / view.k;
-        ctx.strokeStyle = "rgba(249,247,244,0.9)";
+        ctx.strokeStyle = "rgba(251,251,250,0.92)";
         ctx.strokeText(label, n.x!, n.y! - n.r - 4 / view.k);
-        ctx.fillStyle = "#16171D";
+        ctx.fillStyle = "#2E2D29";
         ctx.fillText(label, n.x!, n.y! - n.r - 4 / view.k);
       }
     };
@@ -267,10 +267,10 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
   }, [selected, highlighted, hiddenCategories]);
 
   return (
-    <div ref={wrap} style={{ position: "relative", width: "100%", height, borderRadius: 14, overflow: "hidden", background: "radial-gradient(ellipse at center, #FFFFFF 0%, #F4F1EC 100%)", border: "0.5px solid rgba(0,0,0,0.08)" }}>
+    <div ref={wrap} style={{ position: "relative", width: "100%", height, borderRadius: 8, overflow: "hidden", background: "#FBFBFA", border: "1px solid rgba(55,53,47,0.1)" }}>
       <canvas ref={canvas} style={{ width: "100%", height: "100%", display: "block", cursor: "grab", touchAction: "none" }} />
-      <div style={{ position: "absolute", left: 12, bottom: 10, font: "12px -apple-system, system-ui, sans-serif", color: "#6A6A6F", pointerEvents: "none" }}>
-        Scroll to zoom · drag to pan · click a node · gold ring = 3+ kinds of student support
+      <div style={{ position: "absolute", left: 12, bottom: 10, font: "13px 'Source Sans 3', system-ui, sans-serif", color: "#6B6A66", pointerEvents: "none" }}>
+        Scroll to zoom · drag to pan · click a dot · gold ring: offers 3+ kinds of student support
       </div>
     </div>
   );

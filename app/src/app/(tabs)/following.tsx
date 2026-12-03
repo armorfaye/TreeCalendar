@@ -173,15 +173,15 @@ export default function Following() {
         ) : (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>Nothing followed yet</Text>
-            <Text style={styles.muted}>Follow resources from Discover or Explore, or start with a topic from Stanford&apos;s indexed sites:</Text>
+            <Text style={styles.muted}>Follow resources from Explore or the Map, or start with a topic from Stanford&apos;s indexed sites:</Text>
             <View style={styles.chips}>
               {suggestions.map((t) => (
                 <Chip key={t} label={t} onPress={() => follows.toggleTopic(t)} />
               ))}
             </View>
-            <Pressable accessibilityRole="link" onPress={() => router.push("/discover" as never)} style={styles.quick}>
+            <Pressable accessibilityRole="link" onPress={() => router.push("/explore" as never)} style={styles.quick}>
               <Icon name="compass" size={16} color={colors.brand} />
-              <Text style={styles.quickText}>Go to Discover</Text>
+              <Text style={styles.quickText}>Go to Explore</Text>
             </Pressable>
           </View>
         )}
