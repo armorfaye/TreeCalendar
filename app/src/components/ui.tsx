@@ -3,8 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { Link } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets, type Edge } from "react-native-safe-area-context";
 
-import { Logo } from "@/components/logo";
-import { colors, fonts, layout, radius, space, type } from "@/constants/theme";
+import { LogoLockup } from "@/components/logo";
+import { colors, layout, radius, space, type } from "@/constants/theme";
 
 /** Full-bleed background with a centered, phone-width column so wide browser windows don't stretch the layout. */
 export function Screen({ children, edges = ["top"] }: { children: ReactNode; edges?: Edge[] }) {
@@ -18,8 +18,7 @@ export function Screen({ children, edges = ["top"] }: { children: ReactNode; edg
 export function Brand({ size = 22 }: { size?: number }) {
   return (
     <View style={styles.brand} accessibilityRole="header">
-      <Logo size={Math.round(size * 1.2)} />
-      <Text style={[styles.brandText, { fontSize: size * 0.95, lineHeight: size * 1.2 }]}>Canopy</Text>
+      <LogoLockup height={Math.round(size * 1.4)} />
     </View>
   );
 }
@@ -61,7 +60,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: "100%", maxWidth: layout.maxContentWidth, alignSelf: "center" },
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-  brandText: { ...type.brand, ...(fonts.serif ? { fontFamily: fonts.serif } : null), fontWeight: "600", letterSpacing: -0.2, color: colors.ink },
   chip: {
     height: layout.filterChipHeight,
     paddingHorizontal: 12,
