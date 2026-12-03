@@ -1,0 +1,14 @@
+{
+  "to": "events@in.example.test",
+  "from": "Stanford Dance Collective <dance-collective@lists.stanford.edu>",
+  "subject": "Winter Showcase next Friday!",
+  "date": "Thu, 19 Nov 2026 18:12:00 -0800",
+  "messageId": "<list-0001@lists.stanford.edu>",
+  "text": "Hi dancers,\n\nOur Winter Showcase is Friday, December 4 at 7:00 PM in Roble Gym Studio 1. Free for students, snacks provided.\n\nTo unsubscribe, visit https://mailman.stanford.edu/mailman/listinfo/dance-collective",
+  "html": "",
+  "headers": {
+    "List-Id": "Stanford Dance Collective <dance-collective.lists.stanford.edu>",
+    "List-Post": "<mailto:dance-collective@lists.stanford.edu>",
+    "Received-SPF": "pass"
+  }
+}

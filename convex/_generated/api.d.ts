@@ -17,6 +17,7 @@ import type * as adapters_index from "../adapters/index.js";
 import type * as adapters_jsonld from "../adapters/jsonld.js";
 import type * as adapters_llm_adapter from "../adapters/llm/adapter.js";
 import type * as adapters_llm_client from "../adapters/llm/client.js";
+import type * as adapters_llm_email from "../adapters/llm/email.js";
 import type * as adapters_llm_extract from "../adapters/llm/extract.js";
 import type * as adapters_llm_prompt from "../adapters/llm/prompt.js";
 import type * as adapters_llm_strip from "../adapters/llm/strip.js";
@@ -35,6 +36,7 @@ import type * as events from "../events.js";
 import type * as friends from "../friends.js";
 import type * as going from "../going.js";
 import type * as http from "../http.js";
+import type * as inbound from "../inbound.js";
 import type * as ingest from "../ingest.js";
 import type * as lib_adapter from "../lib/adapter.js";
 import type * as lib_ask from "../lib/ask.js";
@@ -46,6 +48,7 @@ import type * as lib_fingerprint from "../lib/fingerprint.js";
 import type * as lib_friends from "../lib/friends.js";
 import type * as lib_geo from "../lib/geo.js";
 import type * as lib_http from "../lib/http.js";
+import type * as lib_inboundEmail from "../lib/inboundEmail.js";
 import type * as lib_me from "../lib/me.js";
 import type * as lib_media from "../lib/media.js";
 import type * as lib_modelTagger from "../lib/modelTagger.js";
@@ -64,6 +67,8 @@ import type * as normalize_dedupe from "../normalize/dedupe.js";
 import type * as normalize_index from "../normalize/index.js";
 import type * as saves from "../saves.js";
 import type * as seed from "../seed.js";
+import type * as sources from "../sources.js";
+import type * as stats from "../stats.js";
 import type * as users from "../users.js";
 
 import type {
@@ -82,6 +87,7 @@ declare const fullApi: ApiFromModules<{
   "adapters/jsonld": typeof adapters_jsonld;
   "adapters/llm/adapter": typeof adapters_llm_adapter;
   "adapters/llm/client": typeof adapters_llm_client;
+  "adapters/llm/email": typeof adapters_llm_email;
   "adapters/llm/extract": typeof adapters_llm_extract;
   "adapters/llm/prompt": typeof adapters_llm_prompt;
   "adapters/llm/strip": typeof adapters_llm_strip;
@@ -100,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   friends: typeof friends;
   going: typeof going;
   http: typeof http;
+  inbound: typeof inbound;
   ingest: typeof ingest;
   "lib/adapter": typeof lib_adapter;
   "lib/ask": typeof lib_ask;
@@ -111,6 +118,7 @@ declare const fullApi: ApiFromModules<{
   "lib/friends": typeof lib_friends;
   "lib/geo": typeof lib_geo;
   "lib/http": typeof lib_http;
+  "lib/inboundEmail": typeof lib_inboundEmail;
   "lib/me": typeof lib_me;
   "lib/media": typeof lib_media;
   "lib/modelTagger": typeof lib_modelTagger;
@@ -129,6 +137,8 @@ declare const fullApi: ApiFromModules<{
   "normalize/index": typeof normalize_index;
   saves: typeof saves;
   seed: typeof seed;
+  sources: typeof sources;
+  stats: typeof stats;
   users: typeof users;
 }>;
 

@@ -64,7 +64,7 @@ const summary = (c: Doc<"my_calendars">) => ({
   lastFetchedAt: c.lastFetchedAt ?? null,
   lastError: c.lastError ?? null,
   eventCount: c.eventCount ?? null,
-  syncing: c.lastFetchedAt === undefined && c.lastError === undefined,
+  syncing: c.kind !== "email" && c.lastFetchedAt === undefined && c.lastError === undefined,
 });
 
 export const list = query({
@@ -167,6 +167,7 @@ export const refresh = mutation({
   returns: v.null(),
   handler: async (ctx, { id }) => {
     const { user, cal } = await ownCalendar(ctx, id);
+    if (cal.kind === "email") return null; // filled by forwarded emails, nothing to fetch
     await hitRateLimit(ctx, user._id, "my_calendar_refresh", 30, DAY, "Refreshed too often today. It still updates every hour on its own.");
     await ctx.db.patch(cal._id, { nextFetchAt: Date.now() + SYNC_INTERVAL_MS });
     await ctx.scheduler.runAfter(0, internal.myCalendars.sync, { calendarId: cal._id });
@@ -190,7 +191,7 @@ export const getForSync = internalQuery({
   args: { calendarId: v.id("my_calendars") },
   handler: async (ctx, { calendarId }) => {
     const cal = await ctx.db.get(calendarId);
-    return cal ? { url: cal.url, userId: cal.userId } : null;
+    return cal && cal.kind !== "email" ? { url: cal.url, userId: cal.userId } : null;
   },
 });
 
