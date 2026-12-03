@@ -46,7 +46,7 @@ export function useStanfordSignIn() {
 }
 
 export const SIGN_IN_MESSAGES: Record<SignInError, string> = {
-  not_stanford: "TreeCalendar is only for Stanford students. Sign in with your @stanford.edu account.",
+  not_stanford: "Canopy is only for Stanford students. Sign in with your @stanford.edu account.",
   cancelled: "Sign-in was cancelled.",
   failed: "Couldn't sign in. Check your connection and try again.",
 };

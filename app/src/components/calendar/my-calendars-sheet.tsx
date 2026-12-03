@@ -246,7 +246,7 @@ function AddForm() {
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Button label="Add calendar" icon={<Icon name="plus" size={16} color={colors.white} strokeWidth={2} />} onPress={submit} loading={sending} disabled={!url.trim()} />
-      <Text style={styles.fine}>The link works like a password for that calendar. Only TreeCalendar’s server reads it; it’s never shown to anyone, including friends.</Text>
+      <Text style={styles.fine}>The link works like a password for that calendar. Only Canopy’s server reads it; it’s never shown to anyone, including friends.</Text>
     </View>
   );
 }

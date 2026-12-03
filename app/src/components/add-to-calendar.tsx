@@ -17,7 +17,7 @@ type Props = { event: CalendarEvent | null | undefined; leading?: ReactNode };
 /**
  * "Add to calendar", with any sibling buttons (`leading`) in the same row. Phones use the system
  * calendar sheet. On the web it opens Google Calendar in the student's personal Google account,
- * asked for once and saved to their TreeCalendar account, because Stanford student accounts have
+ * asked for once and saved to their Canopy account, because Stanford student accounts have
  * Google Calendar turned off. An .ics download is always offered as well.
  */
 export function AddToCalendar({ event, leading }: Props) {
@@ -28,7 +28,7 @@ export function AddToCalendar({ event, leading }: Props) {
   const saved = me?.calendarEmail ?? null;
 
   const markAdded = useMarkAdded();
-  // Anything going into your calendar is saved in TreeCalendar too.
+  // Anything going into your calendar is saved in Canopy too.
   const record = () => {
     if (event?._id) void markAdded({ eventIds: [event._id as Id<"events">] });
   };

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, SectionList, StyleSheet, Text
 import { DateSheet, describeChoice } from "@/components/date-sheet";
 import { EventCard } from "@/components/event-card";
 import { Icon } from "@/components/icon";
-import { Brand, Chip, Empty, SectionHeader, Screen } from "@/components/ui";
+import { Chip, Empty, SectionHeader, Screen } from "@/components/ui";
 import { colors, layout, radius, space, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 import type { FeedFilter } from "@/convex/events";
@@ -66,7 +66,7 @@ export default function Feed() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Brand />
+        <Text style={type.screenTitle}>Ask</Text>
       </View>
 
       <View style={styles.askBox}>

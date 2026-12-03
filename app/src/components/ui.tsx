@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView, type Edge } from "react-native-safe-area-context";
+import { Link } from "expo-router";
+import { SafeAreaView, useSafeAreaInsets, type Edge } from "react-native-safe-area-context";
 
-import { Icon } from "@/components/icon";
+import { LogoLockup } from "@/components/logo";
 import { colors, layout, radius, space, type } from "@/constants/theme";
 
 /** Full-bleed background with a centered, phone-width column so wide browser windows don't stretch the layout. */
@@ -17,8 +18,7 @@ export function Screen({ children, edges = ["top"] }: { children: ReactNode; edg
 export function Brand({ size = 22 }: { size?: number }) {
   return (
     <View style={styles.brand} accessibilityRole="header">
-      <Icon name="tree" size={size} color={colors.brand} strokeWidth={1.75} />
-      <Text style={[styles.brandText, { fontSize: size * 0.85, lineHeight: size * 1.1 }]}>TreeCalendar</Text>
+      <LogoLockup height={Math.round(size * 1.4)} />
     </View>
   );
 }
@@ -59,8 +59,7 @@ export function SectionHeader({ title }: { title: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: "100%", maxWidth: layout.maxContentWidth, alignSelf: "center" },
-  brand: { flexDirection: "row", alignItems: "center", gap: 6 },
-  brandText: { ...type.brand, color: colors.ink },
+  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
   chip: {
     height: layout.filterChipHeight,
     paddingHorizontal: 12,
@@ -77,4 +76,22 @@ const styles = StyleSheet.create({
   emptyTitle: { ...type.cardTitle, color: colors.ink, textAlign: "center" },
   emptyBody: { ...type.meta, color: colors.muted, textAlign: "center" },
   section: { ...type.label, color: colors.muted, textTransform: "uppercase", letterSpacing: 0.6, paddingTop: space.lg, paddingBottom: space.sm },
+});
+
+/** The bar at the top of every signed-in page: the Canopy logo and name, linking home to the calendar. */
+export function AppHeader() {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[headerStyles.bar, { paddingTop: insets.top + 10 }]}>
+      <Link href="/calendar" asChild>
+        <Pressable accessibilityRole="link" accessibilityLabel="Canopy home" style={({ pressed }) => pressed && { opacity: 0.7 }}>
+          <Brand size={20} />
+        </Pressable>
+      </Link>
+    </View>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  bar: { paddingHorizontal: 20, paddingBottom: 10, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line, flexDirection: "row", alignItems: "center" },
 });

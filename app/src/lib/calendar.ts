@@ -85,7 +85,7 @@ const vevent = (event: CalendarEvent, now: number) => [
  */
 export function icsFor(events: CalendarEvent | CalendarEvent[], now = Date.now()) {
   const list = Array.isArray(events) ? events : [events];
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TreeCalendar//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:TreeCalendar", ...list.flatMap((e) => vevent(e, now)), "END:VCALENDAR"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Canopy//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Canopy", ...list.flatMap((e) => vevent(e, now)), "END:VCALENDAR"];
   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
