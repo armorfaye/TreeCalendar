@@ -11,7 +11,12 @@ import { api } from "@/convex/_generated/api";
 import { INDEX } from "@/lib/stanford-index";
 
 const FOOTNOTE =
-  "Pins appear only where the source gives coordinates: event listings with lat/lng, and offices whose own website states their building (matched to events.stanford.edu venues).";
+  "Pins appear only where we know the building: event listings with lat/lng, events whose venue names a building in Stanford’s venue catalog, and offices whose own website states their building. Online events and unrecognized venues stay off the map.";
+
+const RANGES = [
+  { id: "week", label: "This week", hours: 24 * 7 },
+  { id: "all", label: "All upcoming", hours: 24 * 365 },
+] as const;
 
 export default function MapScreen() {
   const { width } = useWindowDimensions();
@@ -20,9 +25,10 @@ export default function MapScreen() {
   const [filters, setFilters] = useState<string[]>([]);
   const [show, setShow] = useState({ events: true, resources: true });
   const [selected, setSelected] = useState<string | null>(null);
+  const [range, setRange] = useState<(typeof RANGES)[number]["id"]>("all");
   const clock = useNow();
 
-  const raw = useQuery(api.map.pins, { hours: 24 * 7 });
+  const raw = useQuery(api.map.pins, { hours: RANGES.find((r) => r.id === range)!.hours });
   const events = useMemo(() => (raw ?? []) as MapEvent[], [raw]);
 
   const { visibleEvents, visibleNodes } = useMemo(() => {
@@ -79,7 +85,7 @@ export default function MapScreen() {
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Map</Text>
           <Text style={styles.sub}>
-            {raw === undefined ? "Loading events…" : `${events.length} upcoming events with coordinates`} · {LOCATED_NODES.length} offices placed from their own websites ·{" "}
+            {raw === undefined ? "Loading events…" : `${events.length} upcoming events on the map`} · {LOCATED_NODES.length} offices placed from their own websites ·{" "}
             {INDEX.places.length} campus venues indexed
           </Text>
         </View>
@@ -96,6 +102,10 @@ export default function MapScreen() {
           <View style={[styles.pulse, now && { backgroundColor: colors.white }]} />
           <Text style={[styles.nowText, now && { color: colors.white }]}>Happening now · {nowCount}</Text>
         </Pressable>
+        <View style={styles.divider} />
+        {RANGES.map((r) => (
+          <Chip key={r.id} label={r.label} selected={range === r.id} color={colors.ink} onPress={() => setRange(r.id)} />
+        ))}
         <View style={styles.divider} />
         {FILTERS.map((f) => (
           <Chip key={f.id} label={f.label} selected={filters.includes(f.id)} onPress={() => toggle(f.id)} />
