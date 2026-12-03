@@ -21,6 +21,7 @@ export const PALETTE = [
   { id: "sunset", label: "Sunset", hex: "#D63370" },
   { id: "redwood", label: "Redwood", hex: "#8A4A2C" },
   { id: "fog", label: "Fog", hex: "#6B7078" },
+  { id: "dish", label: "The Dish", hex: "#3F6385" },
 ] as const;
 
 export type Swatch = (typeof PALETTE)[number]["id"];
@@ -45,7 +46,7 @@ export const THEMES = [
   { id: "arts", label: "Arts & music", group: "fun", color: "poppy" },
   { id: "sports", label: "Games & sports", group: "fun", color: "cardinal" },
   { id: "wellness", label: "Wellness", group: "fun", color: "sage" },
-  { id: "talks", label: "Talks & lectures", group: "serious", color: "lupine" },
+  { id: "talks", label: "Talks & lectures", group: "serious", color: "dish" },
   { id: "workshops", label: "Workshops & classes", group: "serious", color: "lagunita" },
   { id: "career", label: "Career", group: "serious", color: "redwood" },
   { id: "community", label: "Community & service", group: "serious", color: "bay" },
@@ -58,7 +59,7 @@ export type Theme = (typeof THEMES)[number]["id"];
 
 type Classifiable = { source: string; category: Category; tags: string[]; title: string; organizer?: string };
 
-const STANFORD_SOURCES = new Set(["localist", "gostanford", "gsb-events", "hai-events", "fsi-events"]);
+const STANFORD_SOURCES = new Set(["localist", "gostanford", "gsb-events", "hai-events", "fsi-events", "stanford-sites"]);
 const NEARBY_SOURCES = new Set(["luma-discover", "eventbrite"]);
 
 /**
@@ -66,7 +67,7 @@ const NEARBY_SOURCES = new Set(["luma-discover", "eventbrite"]);
  * from club listings (Partiful etc.) are clubs; Luma discover and Eventbrite search are nearby.
  */
 export function hostOf(e: Pick<Classifiable, "source">): Host {
-  if (STANFORD_SOURCES.has(e.source)) return "stanford";
+  if (STANFORD_SOURCES.has(e.source) || e.source.startsWith("site:")) return "stanford";
   if (NEARBY_SOURCES.has(e.source)) return "nearby";
   return "clubs";
 }

@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AgendaList } from "@/components/calendar/agenda-list";
@@ -98,7 +98,8 @@ export default function CalendarScreen() {
         <View style={styles.toolbarLeft}>
           {wide ? (
             <View style={styles.brand}>
-              <Brand />
+              {/* The app sidebar already shows the wordmark on wide web screens. */}
+              {Platform.OS === "web" && width >= 1024 ? <Text style={type.detailTitle}>Calendar</Text> : <Brand />}
             </View>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel="Calendars and filters" onPress={() => setRailOpen(true)} style={styles.iconButton}>

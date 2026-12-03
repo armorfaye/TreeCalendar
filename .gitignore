@@ -6,3 +6,4 @@ node_modules/
 coverage/
 .revyl/credentials.json
 .revyl/.cache/
+scripts/out/

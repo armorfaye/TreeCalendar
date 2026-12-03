@@ -58,8 +58,8 @@ export async function ensureDefaults(ctx: MutationCtx) {
       .withIndex("by_source", (q) => q.eq("source", feed.source))
       .first();
     if (!existing) await ctx.db.insert("feeds", { ...feed, enabled: feed.enabled ?? true, nextFetchAt: Date.now() });
-    // A changed default URL (e.g. a longer date window) updates the feed in place and refetches it.
-    else if (existing.url !== feed.url) await ctx.db.patch(existing._id, { url: feed.url, nextFetchAt: Date.now() });
+    // A changed default URL (e.g. a longer date window) or name updates the feed in place and refetches it.
+    else if (existing.url !== feed.url || existing.name !== feed.name) await ctx.db.patch(existing._id, { url: feed.url, name: feed.name, nextFetchAt: Date.now() });
   }
 }
 

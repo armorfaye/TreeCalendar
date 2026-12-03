@@ -1,23 +1,27 @@
-import type { TextStyle } from "react-native";
+import { Platform, type TextStyle } from "react-native";
 
 import type { Category } from "@/convex/lib/categories";
 
+/**
+ * Light theme: white pages, warm-neutral ink and hairlines (as on notion.com), Stanford cardinal
+ * as the one accent, Palo Alto green for "good news" states (as Nextdoor uses its green).
+ */
 const light = {
   brand: "#8C1515",
   brandInk: "#820000",
-  brandSoft: "rgba(140, 21, 21, 0.09)",
-  gold: "#A86A00",
-  goldSoft: "rgba(168, 106, 0, 0.14)",
+  brandSoft: "rgba(140, 21, 21, 0.07)",
+  gold: "#B26F16",
+  goldSoft: "rgba(178, 111, 22, 0.1)",
   green: "#175E54",
-  greenSoft: "rgba(23, 94, 84, 0.1)",
-  ink: "#16171D",
-  muted: "#6A6A6F",
-  subtle: "#8E8E93",
-  bg: "#F9F7F4",
+  greenSoft: "rgba(23, 94, 84, 0.08)",
+  ink: "#2E2D29",
+  muted: "#6B6A66",
+  subtle: "#9B9A97",
+  bg: "#FFFFFF",
   surface: "#FFFFFF",
-  secondary: "rgba(0, 0, 0, 0.05)",
-  line: "rgba(0, 0, 0, 0.08)",
-  lineStrong: "rgba(0, 0, 0, 0.18)",
+  secondary: "rgba(55, 53, 47, 0.06)",
+  line: "rgba(55, 53, 47, 0.1)",
+  lineStrong: "rgba(55, 53, 47, 0.18)",
   danger: "#C7332F",
   success: "#1F9D3A",
   white: "#FFFFFF",
@@ -71,35 +75,39 @@ export const layout = {
   maxContentWidth: 720,
 };
 
-export const radius = { xs: 6, sm: 10, md: 14, lg: 16, pill: 999, tag: 6, button: 10, input: 10, card: 14 };
+export const radius = { xs: 4, sm: 6, md: 8, lg: 10, pill: 999, tag: 4, button: 6, input: 6, card: 8 };
 
 export const weight = { body: "400", medium: "500", title: "600" } as const satisfies Record<string, TextStyle["fontWeight"]>;
 
-const tracking = (size: number) => size * -0.02;
+const tracking = (size: number) => size * -0.01;
+
+/** Source Serif 4 for titles and Source Sans 3 for text on web (loaded in app/_layout.tsx); system fonts on phones. */
+export const fonts = {
+  serif: Platform.select({ web: "'Source Serif 4', Georgia, serif", default: undefined }),
+  sans: Platform.select({ web: "'Source Sans 3', -apple-system, system-ui, sans-serif", default: undefined }),
+};
+const serif = fonts.serif ? { fontFamily: fonts.serif } : {};
+const sans = fonts.sans ? { fontFamily: fonts.sans } : {};
 
 export const type = {
-  onboardingTitle: { fontSize: 26, lineHeight: 30, fontWeight: weight.title, letterSpacing: tracking(26) },
-  screenTitle: { fontSize: 24, lineHeight: 29, fontWeight: weight.title, letterSpacing: tracking(24) },
-  detailTitle: { fontSize: 22, lineHeight: 27, fontWeight: weight.title, letterSpacing: tracking(22) },
-  brand: { fontSize: 17, lineHeight: 22, fontWeight: weight.title, letterSpacing: tracking(17) },
-  cardTitle: { fontSize: 15, lineHeight: 20, fontWeight: weight.title },
-  body: { fontSize: 15, lineHeight: 20, fontWeight: weight.body },
-  bodyStrong: { fontSize: 15, lineHeight: 20, fontWeight: weight.medium },
-  meta: { fontSize: 13, lineHeight: 18, fontWeight: weight.body },
-  label: { fontSize: 13, lineHeight: 18, fontWeight: weight.medium },
-  tag: { fontSize: 12, lineHeight: 16, fontWeight: weight.body },
-  tab: { fontSize: 11, lineHeight: 13, fontWeight: weight.medium },
+  onboardingTitle: { ...serif, fontSize: 30, lineHeight: 36, fontWeight: weight.title, letterSpacing: tracking(30) },
+  screenTitle: { ...serif, fontSize: 30, lineHeight: 36, fontWeight: weight.title, letterSpacing: tracking(30) },
+  detailTitle: { ...serif, fontSize: 22, lineHeight: 28, fontWeight: weight.title, letterSpacing: tracking(22) },
+  brand: { ...sans, fontSize: 17, lineHeight: 22, fontWeight: weight.title, letterSpacing: tracking(17) },
+  cardTitle: { ...sans, fontSize: 16, lineHeight: 21, fontWeight: weight.title },
+  body: { ...sans, fontSize: 16, lineHeight: 23, fontWeight: weight.body },
+  bodyStrong: { ...sans, fontSize: 16, lineHeight: 23, fontWeight: weight.medium },
+  meta: { ...sans, fontSize: 14, lineHeight: 20, fontWeight: weight.body },
+  label: { ...sans, fontSize: 14, lineHeight: 19, fontWeight: weight.title },
+  tag: { ...sans, fontSize: 13, lineHeight: 17, fontWeight: weight.body },
+  tab: { ...sans, fontSize: 12, lineHeight: 14, fontWeight: weight.medium },
   numeric: { fontVariant: ["tabular-nums"] },
 } as const satisfies Record<string, TextStyle>;
 
 export const shadow = {
+  /** Flat, hairline-bordered cards (no drop shadow). */
   card: {
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: light.line,
   },
   plate: {
@@ -112,8 +120,8 @@ export const shadow = {
 };
 
 export const CATEGORY_COLORS: Record<Category, string> = {
-  talk: "#8E4EC6",
-  workshop: "#C2298A",
+  talk: "#007C92",
+  workshop: "#B26F16",
   arts: "#E5641A",
   sports: "#8C1515",
   social: "#2F8A3E",

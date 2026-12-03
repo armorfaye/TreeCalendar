@@ -8,6 +8,7 @@ import { jsonldAdapter } from "./jsonld";
 import { llmExtractAdapter } from "./llm/adapter";
 import { localistAdapter } from "./localist";
 import { DISCOVER_URL, lumaDiscoverAdapter } from "./lumaDiscover";
+import { STANFORD_SITE_FEEDS, stanfordSitesAdapter } from "./stanfordSites";
 
 export const ADAPTERS: Record<string, Adapter> = {
   [localistAdapter.source]: localistAdapter,
@@ -19,6 +20,7 @@ export const ADAPTERS: Record<string, Adapter> = {
   [goStanfordAdapter.source]: goStanfordAdapter,
   [eventbriteSearchAdapter.source]: eventbriteSearchAdapter,
   [groveAdapter.source]: groveAdapter,
+  [stanfordSitesAdapter.source]: stanfordSitesAdapter,
 };
 
 /** A feed whose `source` is a label (e.g. "luma-startx") picks its parser by tier. */
@@ -27,6 +29,7 @@ export const TIER_ADAPTERS: Record<string, Adapter> = {
   ical: icalAdapter,
   "JSON-LD": jsonldAdapter,
   extraction: llmExtractAdapter,
+  "stanford-sites": stanfordSitesAdapter,
 };
 
 export function resolveAdapter(feed: { source: string; tier?: string }): Adapter | undefined {
@@ -73,4 +76,12 @@ export const DEFAULT_FEEDS: { source: string; name: string; url: string; interva
   { source: "gsb-events", name: "Stanford GSB events", url: "https://www.gsb.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
   { source: "hai-events", name: "Stanford HAI events", url: "https://hai.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
   { source: "fsi-events", name: "Stanford FSI events", url: "https://fsi.stanford.edu/events", intervalMinutes: 720, tier: "extraction" },
+  // Department, center and program sites with their own event lists, found by scripts/discover-stanford-events.mts.
+  ...STANFORD_SITE_FEEDS.map((f) => ({
+    source: `site:${new URL(f.url).host}`,
+    name: `${f.name} (events)`,
+    url: f.url,
+    intervalMinutes: 720,
+    tier: f.tier,
+  })),
 ];
