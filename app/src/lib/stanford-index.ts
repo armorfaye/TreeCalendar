@@ -12,7 +12,8 @@ export type Place = { name: string; lat: number; lng: number; address: string; p
 
 export type Node = {
   id: string;
-  kind: "site" | "resource";
+  /** "organizer" and "event" nodes are added at runtime from live events (see lib/event-graph.ts). */
+  kind: "site" | "resource" | "organizer" | "event";
   name: string;
   url: string;
   host: string;
@@ -25,8 +26,12 @@ export type Node = {
   inbound: number;
   place?: Place;
   deadlines?: Deadline[];
+  /** Event nodes only. */
+  eventId?: string;
+  startTime?: number;
+  venue?: string | null;
 };
-export type Edge = { s: string; t: string; kind: "link" | "part" | "topic"; w: number; shared?: string[] };
+export type Edge = { s: string; t: string; kind: "link" | "part" | "topic" | "event"; w: number; shared?: string[] };
 export type Category = { id: string; label: string; color: string };
 export type Venue = { id: number; name: string; lat: number; lng: number; address: string; url: string; campusMap?: string };
 
@@ -46,7 +51,9 @@ export const INDEX = raw as unknown as Index;
 export const NODES = INDEX.nodes;
 export const EDGES = INDEX.edges;
 export const NODE_BY_ID = new Map(NODES.map((n) => [n.id, n]));
-export const CATEGORY_BY_ID = new Map(INDEX.categories.map((c) => [c.id, c]));
+/** Live events and their organizers in the Explore graph (lib/event-graph.ts). */
+export const EVENTS_CATEGORY: Category = { id: "events", label: "Events & organizers", color: "#B1040E" };
+export const CATEGORY_BY_ID = new Map([...INDEX.categories, EVENTS_CATEGORY].map((c) => [c.id, c]));
 export const IMPACT_LABEL = new Map(INDEX.impactTags.map((t) => [t.id, t.label]));
 export const categoryColor = (id: string) => CATEGORY_BY_ID.get(id)?.color ?? "#6B7078";
 

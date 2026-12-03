@@ -1,7 +1,8 @@
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
 import { useEffect, useMemo, useRef } from "react";
 
-import { EDGES, INDEX, NODES, categoryColor, type Node } from "@/lib/stanford-index";
+import { GRAPH_CATEGORIES } from "@/lib/event-graph";
+import { EDGES, NODES, categoryColor, type Edge, type Node } from "@/lib/stanford-index";
 
 type SimNode = SimulationNodeDatum & { id: string; node: Node; r: number };
 type SimLink = SimulationLinkDatum<SimNode> & { kind: string; w: number };
@@ -12,11 +13,17 @@ export type GraphProps = {
   hiddenCategories: Set<string>;
   onSelect: (id: string | null) => void;
   height: number;
+  /** Defaults to the static index; Explore passes the index plus live events. */
+  graphNodes?: Node[];
+  graphEdges?: Edge[];
 };
 
-const radiusOf = (n: Node) => (n.kind === "resource" ? 3.2 : 4 + Math.min(14, Math.sqrt(n.inbound * 2 + n.pages)));
+const radiusOf = (n: Node) =>
+  n.kind === "event" ? 1.8 : n.kind === "resource" ? 3.2 : n.kind === "organizer" ? 3 + Math.min(12, Math.sqrt(n.inbound * 1.5)) : 4 + Math.min(14, Math.sqrt(n.inbound * 2 + n.pages));
+/** Events have no sector of their own: they sit next to the site or organizer that runs them. */
+const anchored = (n: SimNode) => n.node.kind !== "event";
 
-export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSelect, height }: GraphProps) {
+export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSelect, height, graphNodes = NODES, graphEdges = EDGES }: GraphProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ selected, highlighted, hiddenCategories, view: { x: 0, y: 0, k: 0.75 }, hover: null as SimNode | null });
@@ -26,27 +33,32 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
   }, [onSelect]);
 
   const { nodes, links, adj } = useMemo(() => {
-    const cats = INDEX.categories.map((c) => c.id);
-    const nodes: SimNode[] = NODES.map((n, i) => {
+    const cats = GRAPH_CATEGORIES.map((c) => c.id);
+    const seed = new Map<string, { x: number; y: number }>();
+    const nodes: SimNode[] = graphNodes.map((n, i) => {
+      // Start each event beside its parent so the layout settles quickly.
+      const parent = n.parent ? seed.get(n.parent) : undefined;
       const a = (cats.indexOf(n.category) / cats.length) * Math.PI * 2;
-      return { id: n.id, node: n, r: radiusOf(n), x: Math.cos(a) * 200 + (i % 7) * 3, y: Math.sin(a) * 200 + (i % 5) * 3 };
+      const p = parent ? { x: parent.x + ((i % 11) - 5) * 2, y: parent.y + ((i % 13) - 6) * 2 } : { x: Math.cos(a) * 200 + (i % 7) * 3, y: Math.sin(a) * 200 + (i % 5) * 3 };
+      seed.set(n.id, p);
+      return { id: n.id, node: n, r: radiusOf(n), ...p };
     });
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const links: SimLink[] = EDGES.filter((e) => byId.has(e.s) && byId.has(e.t)).map((e) => ({ source: byId.get(e.s)!, target: byId.get(e.t)!, kind: e.kind, w: e.w }));
+    const links: SimLink[] = graphEdges.filter((e) => byId.has(e.s) && byId.has(e.t)).map((e) => ({ source: byId.get(e.s)!, target: byId.get(e.t)!, kind: e.kind, w: e.w }));
     const adj = new Map<string, Set<string>>();
-    for (const e of EDGES) {
+    for (const e of graphEdges) {
       if (!adj.has(e.s)) adj.set(e.s, new Set());
       if (!adj.has(e.t)) adj.set(e.t, new Set());
       adj.get(e.s)!.add(e.t);
       adj.get(e.t)!.add(e.s);
     }
     return { nodes, links, adj };
-  }, []);
+  }, [graphNodes, graphEdges]);
 
   useEffect(() => {
     const c = canvas.current!;
     const ctx = c.getContext("2d")!;
-    const cats = INDEX.categories.map((x) => x.id);
+    const cats = GRAPH_CATEGORIES.map((x) => x.id);
     const anchor = (n: SimNode) => {
       const a = (cats.indexOf(n.node.category) / cats.length) * Math.PI * 2;
       return { x: Math.cos(a) * 340, y: Math.sin(a) * 250 };
@@ -56,13 +68,13 @@ export function KnowledgeGraph({ selected, highlighted, hiddenCategories, onSele
         "link",
         forceLink<SimNode, SimLink>(links)
           .id((d) => d.id)
-          .distance((l) => (l.kind === "part" ? 18 : l.kind === "topic" ? 60 : 80))
-          .strength((l) => (l.kind === "part" ? 0.8 : l.kind === "topic" ? 0.25 : Math.min(0.12, 0.02 * l.w))),
+          .distance((l) => (l.kind === "event" ? 10 : l.kind === "part" ? 18 : l.kind === "topic" ? 60 : 80))
+          .strength((l) => (l.kind === "event" ? 0.7 : l.kind === "part" ? 0.8 : l.kind === "topic" ? 0.25 : Math.min(0.12, 0.02 * l.w))),
       )
-      .force("charge", forceManyBody<SimNode>().strength((d) => -18 - d.r * 4).distanceMax(400))
+      .force("charge", forceManyBody<SimNode>().strength((d) => (d.node.kind === "event" ? -3 : -18 - d.r * 4)).distanceMax(400))
       .force("collide", forceCollide<SimNode>((d) => d.r + 1.5))
-      .force("x", forceX<SimNode>((d) => anchor(d).x).strength(0.11))
-      .force("y", forceY<SimNode>((d) => anchor(d).y).strength(0.11))
+      .force("x", forceX<SimNode>((d) => anchor(d).x).strength((d) => (anchored(d) ? 0.11 : 0)))
+      .force("y", forceY<SimNode>((d) => anchor(d).y).strength((d) => (anchored(d) ? 0.11 : 0)))
       .alphaDecay(0.025);
 
     let raf = 0;

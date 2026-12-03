@@ -22,6 +22,8 @@ export type MapEvent = {
   venue: string | null;
   lat: number;
   lng: number;
+  /** The catalog building the venue text matched, when the source itself gave no coordinates. */
+  placedAt?: string | null;
   category: Category;
   freeFood: boolean;
   tags: string[];
@@ -183,6 +185,14 @@ export function PinDetail({ pin, events, onClose, onSelect }: { pin: Pin; events
             </Text>
             {pin.event.organizer ? <Text style={styles.body}>Hosted by {pin.event.organizer}</Text> : null}
             {pin.event.freeFood ? <Text style={[styles.tag, { alignSelf: "flex-start" }]}>Free food</Text> : null}
+            {pin.event.placedAt ? (
+              <View style={styles.verify}>
+                <Text style={styles.verifyTitle}>Why this pin is here</Text>
+                <Text style={styles.verifyBody}>
+                  The listing says “{pin.event.venue}”, which we matched to {pin.event.placedAt} on events.stanford.edu.
+                </Text>
+              </View>
+            ) : null}
             <LinkRow label="Open event" icon="chevron-right" onPress={() => router.push(`/event/${pin.event._id}`)} />
             <LinkRow label="Original listing" onPress={() => open(pin.event.url)} />
           </>
