@@ -89,7 +89,7 @@ export default function Profile() {
         <Button testID="sign-out" label="Sign out" variant="outline" onPress={leave} />
         <Button testID="delete-account" label="Delete account" variant="ghost" onPress={confirmDelete} />
         <Text style={styles.fine}>
-          Events come from public Stanford calendars (events.stanford.edu, StartX, BASES). TreeCalendar is a student project and isn&apos;t affiliated with Stanford University.
+          Events come from public Stanford calendars (events.stanford.edu, StartX, BASES). Canopy is a student project and isn&apos;t affiliated with Stanford University.
         </Text>
       </ScrollView>
     </Screen>

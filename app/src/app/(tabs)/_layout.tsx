@@ -4,6 +4,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { Platform, type ColorValue } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
+import { AppHeader } from "@/components/ui";
 import { colors, type } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
 
@@ -22,7 +23,8 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
+        header: () => <AppHeader />,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: type.tab,
