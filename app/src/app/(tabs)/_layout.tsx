@@ -36,14 +36,19 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
+      <Tabs.Screen name="discover" options={{ title: "Discover", tabBarButtonTestID: "tab-discover", tabBarIcon: tabIcon("compass") }} />
+      <Tabs.Screen name="explore" options={{ title: "Explore", tabBarButtonTestID: "tab-explore", tabBarIcon: tabIcon("sparkles") }} />
+      <Tabs.Screen name="map" options={{ title: "Map", tabBarButtonTestID: "tab-map", tabBarIcon: tabIcon("map-pin") }} />
       <Tabs.Screen name="calendar" options={{ title: "Calendar", tabBarButtonTestID: "tab-calendar", tabBarIcon: tabIcon("calendar") }} />
-      <Tabs.Screen name="feed" options={{ title: "Ask", tabBarButtonTestID: "tab-feed", tabBarIcon: tabIcon("sparkles") }} />
-      <Tabs.Screen name="saved" options={{ title: "Saved", tabBarButtonTestID: "tab-saved", tabBarIcon: tabIcon("bookmark") }} />
+      <Tabs.Screen name="following" options={{ title: "Following", tabBarButtonTestID: "tab-following", tabBarIcon: tabIcon("bookmark") }} />
       <Tabs.Screen
         name="friends"
         options={{ title: "Friends", tabBarButtonTestID: "tab-friends", tabBarIcon: tabIcon("users"), tabBarBadge: requests || undefined }}
       />
       <Tabs.Screen name="profile" options={{ title: "Me", tabBarButtonTestID: "tab-profile", tabBarIcon: tabIcon("user") }} />
+      {/* Still reachable (Discover links to Ask, Following links to Saved); off the tab bar to keep it to the core views. */}
+      <Tabs.Screen name="feed" options={{ title: "Ask", href: null }} />
+      <Tabs.Screen name="saved" options={{ title: "Saved", href: null }} />
     </Tabs>
   );
 }

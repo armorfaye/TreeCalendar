@@ -55,6 +55,7 @@ import type * as lib_subscribeUrl from "../lib/subscribeUrl.js";
 import type * as lib_tagger from "../lib/tagger.js";
 import type * as lib_time from "../lib/time.js";
 import type * as lib_when from "../lib/when.js";
+import type * as map from "../map.js";
 import type * as myCalendars from "../myCalendars.js";
 import type * as normalize_dedupe from "../normalize/dedupe.js";
 import type * as normalize_index from "../normalize/index.js";
@@ -116,6 +117,7 @@ declare const fullApi: ApiFromModules<{
   "lib/tagger": typeof lib_tagger;
   "lib/time": typeof lib_time;
   "lib/when": typeof lib_when;
+  map: typeof map;
   myCalendars: typeof myCalendars;
   "normalize/dedupe": typeof normalize_dedupe;
   "normalize/index": typeof normalize_index;
