@@ -52,8 +52,11 @@ export function modelFromEnv({ env = process.env, ...options }: ModelOptions): C
   return withFallback(primary, fallback);
 }
 
+/** Listing pages like GSB's run to dozens of events; 4,000 output tokens cut the JSON off mid-string. */
+export const EXTRACT_MAX_COMPLETION_TOKENS = 16_000;
+
 export function modelClientFromEnv(fetchImpl?: typeof fetch): CompleteFn {
-  return modelFromEnv({ jsonSchema: EVENTS_JSON_SCHEMA, schemaName: "events", fetchImpl });
+  return modelFromEnv({ jsonSchema: EVENTS_JSON_SCHEMA, schemaName: "events", maxCompletionTokens: EXTRACT_MAX_COMPLETION_TOKENS, fetchImpl });
 }
 
 export function createLlmExtractAdapter(options: { complete?: CompleteFn; now?: () => Date } = {}): Adapter {
