@@ -169,6 +169,7 @@ export const runFeed = internalAction({
   args: { feedId: v.id("feeds") },
   returns: v.object({ fetched: v.number(), kept: v.number(), skipped: v.optional(v.number()) }),
   handler: async (ctx, { feedId }): Promise<{ fetched: number; kept: number; skipped?: number }> => {
+    if (process.env.SCRAPING_PAUSED) return { fetched: 0, kept: 0 };
     const feed: Doc<"feeds"> | null = await ctx.runQuery(internal.ingest.getFeed, { feedId });
     if (!feed) throw new Error(`Unknown feed ${feedId}`);
     const startedAt = Date.now();
@@ -244,6 +245,8 @@ export const runDue = internalMutation({
   args: { force: v.optional(v.boolean()), limit: v.optional(v.number()) },
   returns: v.array(v.string()),
   handler: async (ctx, { force, limit }) => {
+    // Kill switch: `npx convex env set SCRAPING_PAUSED 1` stops all scheduled fetching (and model calls).
+    if (process.env.SCRAPING_PAUSED) return [];
     await ensureDefaults(ctx);
     const now = Date.now();
     // Mailing-list feeds (tier "email") are filled by inbound.ts when mail arrives, never fetched.
